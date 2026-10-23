@@ -15,6 +15,8 @@ class Certificate extends Model
         'roadmap_id',
         'certificate_code',
         'issued_at',
+        'revoked_at',
+        'revocation_reason',
     ];
 
     protected $appends = ['id'];
@@ -31,6 +33,7 @@ class Certificate extends Model
 
     protected $casts = [
         'issued_at' => 'datetime',
+        'revoked_at' => 'datetime',
     ];
 
     protected static function boot()

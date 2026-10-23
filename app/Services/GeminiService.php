@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Exceptions\AIServiceUnavailableException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use DateInterval;
@@ -25,8 +27,7 @@ class GeminiService
      */
     public function analyzeSkillGap(string $resumeText, string $targetRole, string $description, string $language = 'English'): array
     {
-        try {
-            $prompt = "You are an expert career advisor and technical recruiter. 
+        $prompt = "You are an expert career advisor and technical recruiter.
             Analyze the following resume text against the target role and the user's personal goal.
             
             Target Role: {$targetRole}
@@ -43,13 +44,14 @@ class GeminiService
             
             Return ONLY a valid JSON object with these keys: 'current_skills' (array), 'required_skills' (array), 'skill_gaps' (array).";
 
-            $response = $this->callGemini($prompt);
-            return json_decode($response, true) ?? [];
+        $response = $this->callGemini($prompt);
+        $analysis = json_decode($response, true);
 
-        } catch (\Exception $e) {
-            Log::error('Gemini Skill Gap Analysis error: ' . $e->getMessage());
-            return [];
+        if (!is_array($analysis)) {
+            throw new AIServiceUnavailableException('The AI service returned an invalid analysis response.');
         }
+
+        return $analysis;
     }
 
     /**
@@ -92,28 +94,48 @@ class GeminiService
     {
         Log::info('Gemini API Request', ['prompt_snippet' => substr($prompt, 0, 100) . '...']);
 
-        $response = Http::post("{$this->endpoint}?key={$this->apiKey}", [
-            'contents' => [
-                [
-                    'parts' => [
-                        ['text' => $prompt]
+        if (trim($this->apiKey) === '') {
+            throw new AIServiceUnavailableException('The AI service is not configured.');
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'x-goog-api-key' => $this->apiKey,
+            ])
+                ->connectTimeout(10)
+                ->timeout(60)
+                ->post($this->endpoint, [
+                    'contents' => [
+                        [
+                            'parts' => [
+                                ['text' => $prompt]
+                            ]
+                        ]
                     ]
-                ]
-            ]
-        ]);
+                ]);
+        } catch (ConnectionException $e) {
+            Log::warning('Gemini API connection failed', [
+                'exception_class' => get_class($e),
+            ]);
+
+            throw new AIServiceUnavailableException(
+                'The AI service could not be reached.',
+                0,
+                $e
+            );
+        }
 
         if ($response->failed()) {
-            Log::error('Gemini API request failed', [
+            Log::warning('Gemini API request failed', [
                 'status' => $response->status(),
-                'body' => $response->body()
             ]);
-            throw new \Exception('Gemini API call failed: ' . $response->body());
+            throw new AIServiceUnavailableException(
+                'The AI service returned HTTP ' . $response->status() . '.'
+            );
         }
 
         $content = $response->json();
         $text = $content['candidates'][0]['content']['parts'][0]['text'] ?? '';
-        
-        Log::info('Gemini API Raw Response Text', ['text_snippet' => substr($text, 0, 200) . '...']);
 
         // Robust JSON extraction
         $cleanText = trim($text);
@@ -122,7 +144,7 @@ class GeminiService
         $startArr = strpos($cleanText, '[');
         
         if ($startObj === false && $startArr === false) {
-            Log::error('Gemini API returned no JSON format', ['text' => $text]);
+            Log::warning('Gemini API returned no JSON format');
             return $cleanText;
         }
         

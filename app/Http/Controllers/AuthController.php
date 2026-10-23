@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\UserStats;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 use Laravel\Socialite\Facades\Socialite;
@@ -29,6 +32,7 @@ class AuthController extends Controller
                 'email'    => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'role'     => 'user',
+                'status'   => 'active',
             ]);
 
             // Bootstrap gamification stats
@@ -77,6 +81,13 @@ class AuthController extends Controller
                 return response()->json([
                     'message' => 'Invalid credentials',
                 ], 401);
+            }
+
+            if (!$user->isActive()) {
+                return response()->json([
+                    'message' => 'This account has been suspended.',
+                    'code' => 'account_suspended',
+                ], 403);
             }
 
             // Revoke previous tokens
@@ -147,6 +158,128 @@ class AuthController extends Controller
     }
 
     /**
+     * POST /api/auth/forgot-password
+     */
+    public function forgotPassword(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'email' => 'required|email|exists:users,email',
+            ]);
+
+            $user = User::where('email', $validated['email'])->first();
+
+            $token = Str::random(60);
+
+            Cache::put('password_reset_' . $user->email, $token, now()->addMinutes(60));
+
+            $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
+            $resetLink = "{$frontendUrl}/reset-password?token={$token}&email=" . urlencode($user->email);
+            $appName = config('app.name', 'NextStep');
+            $expiresAt = now()->addMinutes(60)->toDayDateTimeString();
+
+            $textBody = "Hi {$user->name},\n\n"
+                . "We received a request to reset the password for your {$appName} account.\n\n"
+                . "Open the link below to choose a new password:\n{$resetLink}\n\n"
+                . "This link expires on {$expiresAt}.\n\n"
+                . "If you did not request a password reset, you can safely ignore this email "
+                . "and your current password will continue to work.\n\n"
+                . "Regards,\nThe {$appName} Team";
+
+            $htmlBody = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2937;max-width:560px;">'
+                . '<h2 style="margin:0 0 16px;font-size:20px;color:#111827;">Reset your ' . htmlspecialchars($appName) . ' password</h2>'
+                . '<p>Hi ' . htmlspecialchars($user->name) . ',</p>'
+                . '<p>We received a request to reset the password for your ' . htmlspecialchars($appName) . ' account.</p>'
+                . '<p><a href="' . htmlspecialchars($resetLink) . '" style="display:inline-block;background:#2563eb;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Reset my password</a></p>'
+                . '<p style="font-size:13px;color:#6b7280;">Or paste this link into your browser:<br>'
+                . '<a href="' . htmlspecialchars($resetLink) . '">' . htmlspecialchars($resetLink) . '</a></p>'
+                . '<p style="font-size:13px;color:#6b7280;">This link expires on ' . htmlspecialchars($expiresAt) . '.</p>'
+                . '<p style="font-size:13px;color:#6b7280;">If you did not request a password reset, you can safely ignore this email and your current password will continue to work.</p>'
+                . '<p>Regards,<br>The ' . htmlspecialchars($appName) . ' Team</p>'
+                . '</div>';
+
+            Mail::send([], [], function ($message) use ($user, $textBody, $htmlBody) {
+                $message->to($user->email)
+                    ->subject('Reset your ' . config('app.name', 'NextStep') . ' password')
+                    ->replyTo(config('mail.from.address'))
+                    ->text($textBody)
+                    ->html($htmlBody);
+            });
+
+            return response()->json([
+                'message' => 'If an account exists for that email, a password reset link has been sent.',
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => 'Validation error',
+                'errors'  => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Forgot password error: ' . $e->getMessage(), [
+                'exception' => $e,
+                'request'   => $request->all(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to send reset link',
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * POST /api/auth/reset-password
+     */
+    public function resetPassword(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'email'    => 'required|email',
+                'token'    => 'required|string',
+                'password' => 'required|string|min:8|confirmed',
+            ]);
+
+            $cachedToken = Cache::get('password_reset_' . $validated['email']);
+
+            if (!$cachedToken || $cachedToken !== $validated['token']) {
+                return response()->json([
+                    'message' => 'Invalid or expired reset token.',
+                ], 400);
+            }
+
+            $user = User::where('email', $validated['email'])->first();
+
+            if (!$user) {
+                return response()->json([
+                    'message' => 'User not found.',
+                ], 404);
+            }
+
+            $user->password = Hash::make($validated['password']);
+            $user->save();
+
+            Cache::forget('password_reset_' . $validated['email']);
+
+            return response()->json([
+                'message' => 'Password has been reset successfully.',
+            ]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => 'Validation error',
+                'errors'  => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Reset password error: ' . $e->getMessage(), [
+                'exception' => $e,
+                'request'   => $request->all(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to reset password',
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
      * GET /api/auth/google
      */
     public function googleRedirect()
@@ -200,6 +333,7 @@ class AuthController extends Controller
             'name'   => $user->name,
             'email'  => $user->email,
             'role'   => $user->role ?? 'user',
+            'status' => $user->status ?? 'active',
             'avatar' => $user->avatar ?? null,
         ];
     }

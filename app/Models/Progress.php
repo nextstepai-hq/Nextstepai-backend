@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MongoArray;
 use MongoDB\Laravel\Eloquent\Model;
 
 class Progress extends Model
@@ -23,11 +24,11 @@ class Progress extends Model
     ];
 
     protected $casts = [
-        'completed_nodes' => 'array',
-        'videos_watched'  => 'array',
-        'passed_quizzes'  => 'array',
-        'node_activity'   => 'array',
-        'practice_tasks'  => 'array',
+        'completed_nodes' => MongoArray::class,
+        'videos_watched'  => MongoArray::class,
+        'passed_quizzes'  => MongoArray::class,
+        'node_activity'   => MongoArray::class,
+        'practice_tasks'  => MongoArray::class,
         'started_at'      => 'datetime',
         'completed_at'    => 'datetime',
     ];

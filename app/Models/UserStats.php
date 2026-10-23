@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MongoArray;
 use MongoDB\Laravel\Eloquent\Model;
 
 class UserStats extends Model
@@ -23,7 +24,7 @@ class UserStats extends Model
         'level'       => 'integer',
         'streak'      => 'integer',
         'last_active' => 'datetime',
-        'badges'      => 'array',
+        'badges'        => MongoArray::class,
     ];
 
     /**

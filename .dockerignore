@@ -18,6 +18,9 @@ frontend/node_modules
 tests
 phpunit.xml
 .env.example
+.env
+.env.*
+!.env.example
 README.md
 vite.config.js
 package-lock.json

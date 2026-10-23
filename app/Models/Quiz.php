@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MongoArray;
 use MongoDB\Laravel\Eloquent\Model;
 
 class Quiz extends Model
@@ -17,6 +18,6 @@ class Quiz extends Model
     ];
 
     protected $casts = [
-        'questions' => 'array',
+        'questions' => MongoArray::class,
     ];
 }

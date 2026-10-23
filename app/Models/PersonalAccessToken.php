@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MongoArray;
 use Laravel\Sanctum\PersonalAccessToken as SanctumPersonalAccessToken;
 use MongoDB\Laravel\Eloquent\DocumentModel;
 
@@ -26,7 +27,7 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
     ];
 
     protected $casts = [
-        'abilities'    => 'array',
+        'abilities'    => MongoArray::class,
         'last_used_at' => 'datetime',
         'expires_at'   => 'datetime',
     ];

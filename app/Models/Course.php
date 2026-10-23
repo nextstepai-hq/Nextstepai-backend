@@ -20,6 +20,7 @@ class Course extends Model
         'price',
         'image_url',
         'is_published',
+        'is_archived',
         'created_at',
         'updated_at',
     ];
@@ -28,6 +29,7 @@ class Course extends Model
     {
         return [
             'is_published' => 'boolean',
+            'is_archived' => 'boolean',
             'duration_hours' => 'integer',
             'price' => 'float',
             'created_at' => 'datetime',

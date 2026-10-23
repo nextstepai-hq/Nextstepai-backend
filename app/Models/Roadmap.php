@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MongoArray;
 use MongoDB\Laravel\Eloquent\Model;
 
 class Roadmap extends Model
@@ -23,9 +24,9 @@ class Roadmap extends Model
     ];
 
     protected $casts = [
-        'current_skills' => 'array',
-        'skill_gaps'     => 'array',
-        'nodes'          => 'array',
+        'current_skills' => MongoArray::class,
+        'skill_gaps'     => MongoArray::class,
+        'nodes'          => MongoArray::class,
     ];
 
     public function certificates()

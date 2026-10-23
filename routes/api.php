@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\LessonController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SkillGapController;
 use App\Http\Controllers\RoadmapController;
@@ -12,6 +13,11 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\QuizController;
+use App\Http\Controllers\CareerCatalogController;
+use App\Http\Controllers\RoadmapTemplateController;
+use App\Http\Controllers\AdminMediaController;
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\PlatformSettingsController;
 
 // ============================================================
 // PUBLIC Routes (no authentication required)
@@ -33,6 +39,8 @@ Route::prefix('auth')->group(function () {
     Route::post('/login',    [AuthController::class, 'login']);
     Route::get('/google',          [AuthController::class, 'googleRedirect']);
     Route::get('/google/callback', [AuthController::class, 'googleCallback']);
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
 // Public certificate verification
@@ -42,15 +50,12 @@ Route::get('/certificates/verify/{id}', [CertificateController::class, 'verify']
 Route::prefix('courses')->group(function () {
     Route::get('/',      [CourseController::class, 'index']);
     Route::get('/{id}',  [CourseController::class, 'show']);
-    Route::post('/',     [CourseController::class, 'store']);
-    Route::put('/{id}',  [CourseController::class, 'update']);
-    Route::delete('/{id}', [CourseController::class, 'destroy']);
 });
 
 // ============================================================
 // PROTECTED Routes (Sanctum token required)
 // ============================================================
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'account.active'])->group(function () {
 
     // Auth - Protected
     Route::prefix('auth')->group(function () {
@@ -61,6 +66,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Skill Gap Analysis
     Route::post('/skill-gap/analyze', [SkillGapController::class, 'analyze']);
+    Route::get('/announcements', [AnnouncementController::class, 'learnerIndex']);
+    Route::get('/roadmap-templates', [RoadmapTemplateController::class, 'learnerIndex']);
 
     // Profile Management
     Route::prefix('profile')->group(function () {
@@ -116,14 +123,64 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Admin
-    Route::prefix('admin')->group(function () {
+    Route::prefix('admin')->middleware('admin')->group(function () {
         Route::get('/users', [AdminController::class, 'getUsers']);
+        Route::get('/users/export', [AdminController::class, 'exportUsers']);
+        Route::get('/users/{id}', [AdminController::class, 'getUser']);
         Route::delete('/users/{id}', [AdminController::class, 'deleteUser']);
         Route::patch('/users/{id}/role', [AdminController::class, 'updateRole']);
+        Route::patch('/users/{id}/status', [AdminController::class, 'updateUserStatus']);
+        Route::post('/users/{id}/password-reset', [AdminController::class, 'sendPasswordReset'])->middleware('throttle:5,1');
         Route::get('/stats', [AdminController::class, 'getStats']);
+        Route::get('/reports', [AdminController::class, 'getReports'])->middleware('admin:reports');
+        Route::get('/audit-logs', [AdminController::class, 'getAuditLogs'])->middleware('admin:audit');
+        Route::get('/resume-analyses', [AdminController::class, 'getResumeAnalyses'])->middleware('admin:analysis');
         Route::get('/practice-reviews', [AdminController::class, 'getPracticeReviews']);
         Route::post('/practice-reviews/{progressId}', [AdminController::class, 'reviewPracticeTask']);
         Route::delete('/certificates/{id}', [AdminController::class, 'deleteCertificate']);
+        Route::get('/certificates', [AdminController::class, 'getCertificates']);
+        Route::get('/quizzes', [QuizController::class, 'adminIndex']);
+        Route::post('/quizzes', [QuizController::class, 'adminStore']);
+        Route::put('/quizzes/{id}', [QuizController::class, 'adminUpdate']);
+        Route::get('/quiz-attempts', [QuizController::class, 'adminAttempts'])->middleware('admin:reports');
+
+        Route::get('/career-roles', [CareerCatalogController::class, 'roles'])->middleware('admin:careers');
+        Route::post('/career-roles', [CareerCatalogController::class, 'storeRole'])->middleware('admin:careers');
+        Route::put('/career-roles/{id}', [CareerCatalogController::class, 'updateRole'])->middleware('admin:careers');
+        Route::delete('/career-roles/{id}', [CareerCatalogController::class, 'archiveRole'])->middleware('admin:careers');
+        Route::get('/skills', [CareerCatalogController::class, 'skills'])->middleware('admin:careers');
+        Route::post('/skills', [CareerCatalogController::class, 'storeSkill'])->middleware('admin:careers');
+        Route::put('/skills/{id}', [CareerCatalogController::class, 'updateSkill'])->middleware('admin:careers');
+        Route::delete('/skills/{id}', [CareerCatalogController::class, 'archiveSkill'])->middleware('admin:careers');
+
+        Route::get('/roadmap-templates', [RoadmapTemplateController::class, 'index'])->middleware('admin:roadmaps');
+        Route::post('/roadmap-templates', [RoadmapTemplateController::class, 'store'])->middleware('admin:roadmaps');
+        Route::put('/roadmap-templates/{id}', [RoadmapTemplateController::class, 'update'])->middleware('admin:roadmaps');
+        Route::delete('/roadmap-templates/{id}', [RoadmapTemplateController::class, 'archive'])->middleware('admin:roadmaps');
+
+        Route::get('/media', [AdminMediaController::class, 'index'])->middleware('admin:media');
+        Route::post('/media', [AdminMediaController::class, 'store'])->middleware('admin:media');
+        Route::get('/media/{id}/download', [AdminMediaController::class, 'download'])->middleware('admin:media');
+        Route::delete('/media/{id}', [AdminMediaController::class, 'destroy'])->middleware('admin:media');
+
+        Route::get('/notification-templates', [AnnouncementController::class, 'templates'])->middleware('admin:communications');
+        Route::post('/notification-templates', [AnnouncementController::class, 'storeTemplate'])->middleware('admin:communications');
+        Route::put('/notification-templates/{id}', [AnnouncementController::class, 'updateTemplate'])->middleware('admin:communications');
+        Route::post('/announcements', [AnnouncementController::class, 'send'])->middleware('admin:communications');
+        Route::get('/settings', [PlatformSettingsController::class, 'index'])->middleware('admin:settings');
+        Route::put('/settings', [PlatformSettingsController::class, 'update'])->middleware('admin:settings');
+        
+        // Admin Course Management
+        Route::get('/courses', [CourseController::class, 'adminIndex']);
+        Route::get('/courses/{id}', [CourseController::class, 'adminShow']);
+        Route::post('/courses',     [CourseController::class, 'store']);
+        Route::put('/courses/{id}',  [CourseController::class, 'update']);
+        Route::delete('/courses/{id}', [CourseController::class, 'destroy']);
+        
+        // Admin Lesson Management
+        Route::post('/courses/{courseId}/lessons', [LessonController::class, 'store']);
+        Route::put('/lessons/{id}',  [LessonController::class, 'update']);
+        Route::delete('/lessons/{id}', [LessonController::class, 'destroy']);
     });
 
     // ============ QUIZ ROUTES ============

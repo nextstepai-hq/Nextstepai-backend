@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MongoArray;
 use MongoDB\Laravel\Eloquent\Model;
 
 class Resume extends Model
@@ -25,7 +26,7 @@ class Resume extends Model
     ];
 
     protected $casts = [
-        'meta_data' => 'array',
-        'resume_data' => 'array',
+        'meta_data'   => MongoArray::class,
+        'resume_data' => MongoArray::class,
     ];
 }

@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
+            'account.active' => \App\Http\Middleware\EnsureAccountIsActive::class,
+            'admin' => \App\Http\Middleware\EnsureAdministrator::class,
         ]);
         
         //
