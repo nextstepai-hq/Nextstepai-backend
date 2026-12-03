@@ -1,0 +1,347 @@
+{
+  "info": {
+    "_postman_id": "4a91e3a7-5b2e-4b5d-a2a7-fb782d0dbe21",
+    "name": "NextStep AI API",
+    "description": "Postman collection for the NextStep AI Laravel backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "courseId", "value": "" },
+    { "key": "lessonId", "value": "" },
+    { "key": "roadmapId", "value": "" },
+    { "key": "resumeId", "value": "" },
+    { "key": "progressId", "value": "" },
+    { "key": "certificateId", "value": "" },
+    { "key": "quizId", "value": "" },
+    { "key": "roleId", "value": "" },
+    { "key": "skillId", "value": "" },
+    { "key": "templateId", "value": "" },
+    { "key": "mediaId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Health",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "Register",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);",
+              "if (json.user && json.user.id) pm.collectionVariables.set('userId', json.user.id);"
+            ], "type": "text/javascript" }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"postman@example.com\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);",
+              "if (json.user && json.user.id) pm.collectionVariables.set('userId', json.user.id);"
+            ], "type": "text/javascript" }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"postman@example.com\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"postman@example.com\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"postman@example.com\",\n  \"token\": \"paste-reset-token\",\n  \"password\": \"NewPassword123!\",\n  \"password_confirmation\": \"NewPassword123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/reset-password"
+          }
+        },
+        {
+          "name": "List Public Courses",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/courses" }
+        },
+        {
+          "name": "Get Public Course",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [], "url": "{{baseUrl}}/courses/{{courseId}}" }
+        },
+        {
+          "name": "Verify Certificate",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "header": [], "url": "{{baseUrl}}/certificates/verify/{{certificateId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Authenticated",
+      "item": [
+        {
+          "name": "Current User",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/auth/refresh" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/auth/logout" }
+        },
+        {
+          "name": "Update Profile",
+          "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Postman Tester\",\n  \"email\": \"postman@example.com\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/profile" }
+        },
+        {
+          "name": "Save Location",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"lat\": 31.5204,\n  \"lng\": 74.3587\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/profile/location" }
+        },
+        {
+          "name": "Upload Avatar",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "formdata", "formdata": [{ "key": "image", "type": "file", "src": [] }] }, "url": "{{baseUrl}}/profile/avatar" }
+        },
+        {
+          "name": "Delete Avatar",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/profile/avatar" }
+        },
+        {
+          "name": "Analyze Skill Gap",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"target_role\": \"Full Stack Developer\",\n  \"description\": \"I know HTML, CSS and JavaScript.\",\n  \"job_description\": \"Node.js, React, MongoDB and Docker\",\n  \"current_skills\": [\"HTML\", \"CSS\", \"JavaScript\"]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/skill-gap/analyze" }
+        },
+        {
+          "name": "List Roadmaps",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/roadmaps" }
+        },
+        {
+          "name": "Generate Roadmap",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); if (json._id) pm.collectionVariables.set('roadmapId', json._id);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"target_role\": \"Full Stack Developer\",\n  \"description\": \"Build job-ready web applications\",\n  \"job_description\": \"React, Laravel, MongoDB\",\n  \"current_skills\": [\"JavaScript\"],\n  \"skill_gaps\": [\"React\", \"Laravel\", \"MongoDB\"],\n  \"language\": \"English\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/roadmaps/generate" }
+        },
+        {
+          "name": "Get Roadmap",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/roadmaps/{{roadmapId}}" }
+        },
+        {
+          "name": "Get Roadmap Videos",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/roadmaps/{{roadmapId}}/videos?skill=React&language=English", "host": ["{{baseUrl}}"], "path": ["roadmaps", "{{roadmapId}}", "videos"], "query": [{ "key": "skill", "value": "React" }, { "key": "language", "value": "English" }] } }
+        },
+        {
+          "name": "Delete Roadmap",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/roadmaps/{{roadmapId}}" }
+        },
+        {
+          "name": "List Resumes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/resumes" }
+        },
+        {
+          "name": "Generate Resume",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.resume || json.data || json; if (data && data._id) pm.collectionVariables.set('resumeId', data._id);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"prompt\": \"Create a professional resume for a junior full stack developer with React and Laravel experience.\",\n  \"target_role\": \"Full Stack Developer\",\n  \"industry\": \"Technology\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/resumes/generate" }
+        },
+        {
+          "name": "Improve Existing Resume",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "formdata", "formdata": [{ "key": "resume", "type": "file", "src": [] }, { "key": "target_role", "value": "Full Stack Developer", "type": "text" }, { "key": "industry", "value": "Technology", "type": "text" }] }, "url": "{{baseUrl}}/resumes/improve-existing" }
+        },
+        {
+          "name": "Get Resume",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/resumes/{{resumeId}}" }
+        },
+        {
+          "name": "Update Resume",
+          "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Full Stack Developer Resume\",\n  \"target_role\": \"Full Stack Developer\",\n  \"industry\": \"Technology\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/resumes/{{resumeId}}" }
+        },
+        {
+          "name": "Upload Resume Photo",
+          "request": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [{ "key": "image", "type": "file", "src": [] }] }, "url": "{{baseUrl}}/resumes/{{resumeId}}/photo" }
+        },
+        {
+          "name": "Start Progress",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); if (json.progress && json.progress._id) pm.collectionVariables.set('progressId', json.progress._id); else if (json._id) pm.collectionVariables.set('progressId', json._id);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"roadmap_id\": \"{{roadmapId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/progress/start" }
+        },
+        {
+          "name": "Complete Progress Node",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"node_id\": \"1\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/progress/{{progressId}}/complete" }
+        },
+        {
+          "name": "Track Video",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"video_id\": \"example-video-id\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/progress/{{progressId}}/track-video" }
+        },
+        {
+          "name": "Update Practice Task",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"task_id\": \"task-1\",\n  \"completed\": true,\n  \"portfolio_url\": \"https://example.com/project\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/progress/{{progressId}}/practice-task" }
+        },
+        {
+          "name": "Upload Practice Submission",
+          "request": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [{ "key": "task_id", "value": "task-1", "type": "text" }, { "key": "file", "type": "file", "src": [] }] }, "url": "{{baseUrl}}/progress/{{progressId}}/practice-submission" }
+        },
+        {
+          "name": "Get Roadmap Progress",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/progress/roadmap/{{roadmapId}}" }
+        },
+        {
+          "name": "Weekly Insights",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/progress/weekly-insights" }
+        },
+        {
+          "name": "List Certificates",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/certificates" }
+        },
+        {
+          "name": "Generate Certificate",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.certificate || json.data || json; if (data && data._id) pm.collectionVariables.set('certificateId', data._id);"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/certificates/generate/{{roadmapId}}" }
+        },
+        {
+          "name": "Leaderboard",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/gamification/leaderboard" }
+        },
+        {
+          "name": "Badges",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/gamification/badges" }
+        },
+        {
+          "name": "Gamification Stats",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/gamification/stats" }
+        },
+        {
+          "name": "Get Quiz",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/quiz?video_id=video-1&video_title=Introduction&skill_name=JavaScript", "host": ["{{baseUrl}}"], "path": ["quiz"], "query": [{ "key": "video_id", "value": "video-1" }, { "key": "video_title", "value": "Introduction" }, { "key": "skill_name", "value": "JavaScript" }] } }
+        },
+        {
+          "name": "Submit Quiz",
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"quiz_id\": \"{{quizId}}\",\n  \"answers\": [\"A\", \"B\"]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/quiz/submit" }
+        },
+        {
+          "name": "Announcements",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/announcements" }
+        },
+        {
+          "name": "Learner Roadmap Templates",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/roadmap-templates" }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Users",
+          "item": [
+            { "name": "List Users", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/admin/users?page=1&per_page=20&search=&status=all&role=all", "host": ["{{baseUrl}}"], "path": ["admin", "users"], "query": [{ "key": "page", "value": "1" }, { "key": "per_page", "value": "20" }, { "key": "search", "value": "" }, { "key": "status", "value": "all" }, { "key": "role", "value": "all" }] } } },
+            { "name": "Get User", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/users/{{userId}}" } },
+            { "name": "Update User Role", "request": { "method": "PATCH", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"role\": \"content_manager\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/users/{{userId}}/role" } },
+            { "name": "Update User Status", "request": { "method": "PATCH", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/users/{{userId}}/status" } },
+            { "name": "Send Password Reset", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/admin/users/{{userId}}/password-reset" } },
+            { "name": "Delete User", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/users/{{userId}}" } }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "item": [
+            { "name": "Admin Stats", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/stats" } },
+            { "name": "Reports", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/admin/reports?from=2026-01-01&to=2026-12-31", "host": ["{{baseUrl}}"], "path": ["admin", "reports"], "query": [{ "key": "from", "value": "2026-01-01" }, { "key": "to", "value": "2026-12-31" }] } } },
+            { "name": "Audit Logs", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/audit-logs?page=1&per_page=20" } },
+            { "name": "Resume Analyses", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/resume-analyses?page=1&per_page=20&status=all" } },
+            { "name": "Practice Reviews", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/practice-reviews" } }
+          ]
+        },
+        {
+          "name": "Courses",
+          "item": [
+            { "name": "List Admin Courses", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/courses?page=1&per_page=20&status=all" } },
+            { "name": "Create Course", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); if (json.data && json.data._id) pm.collectionVariables.set('courseId', json.data._id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Postman Test Course\",\n  \"description\": \"Course created through Postman\",\n  \"instructor_id\": \"{{userId}}\",\n  \"category\": \"Development\",\n  \"level\": \"beginner\",\n  \"duration_hours\": 10,\n  \"price\": 0,\n  \"image_url\": \"https://example.com/course.jpg\",\n  \"is_published\": true\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/courses" } },
+            { "name": "Get Admin Course", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/courses/{{courseId}}" } },
+            { "name": "Update Course", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated Postman Course\",\n  \"description\": \"Updated course description\",\n  \"is_published\": true\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/courses/{{courseId}}" } },
+            { "name": "Create Lesson", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.data || json; if (data && data._id) pm.collectionVariables.set('lessonId', data._id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Introduction\",\n  \"description\": \"First lesson\",\n  \"content\": \"Lesson content\",\n  \"duration_minutes\": 30,\n  \"order\": 1,\n  \"is_published\": true\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/courses/{{courseId}}/lessons" } },
+            { "name": "Update Lesson", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated Introduction\",\n  \"description\": \"Updated lesson\",\n  \"content\": \"Updated content\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/lessons/{{lessonId}}" } },
+            { "name": "Delete Lesson", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/lessons/{{lessonId}}" } },
+            { "name": "Delete Course", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/courses/{{courseId}}" } }
+          ]
+        },
+        {
+          "name": "Catalog",
+          "item": [
+            { "name": "List Career Roles", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/career-roles?page=1&per_page=20&status=all" } },
+            { "name": "Create Career Role", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.data || json; if (data && data._id) pm.collectionVariables.set('roleId', data._id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Software Engineer\",\n  \"description\": \"Build software products\",\n  \"category\": \"Engineering\",\n  \"status\": \"published\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/career-roles" } },
+            { "name": "Update Career Role", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Senior Software Engineer\",\n  \"status\": \"published\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/career-roles/{{roleId}}" } },
+            { "name": "Delete Career Role", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/career-roles/{{roleId}}" } },
+            { "name": "List Skills", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/skills?page=1&per_page=20&status=all" } },
+            { "name": "Create Skill", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.data || json; if (data && data._id) pm.collectionVariables.set('skillId', data._id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"JavaScript\",\n  \"description\": \"Web programming language\",\n  \"category\": \"Programming\",\n  \"status\": \"published\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/skills" } },
+            { "name": "Update Skill", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Advanced JavaScript\",\n  \"status\": \"published\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/skills/{{skillId}}" } },
+            { "name": "Delete Skill", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/skills/{{skillId}}" } }
+          ]
+        },
+        {
+          "name": "Roadmap Templates",
+          "item": [
+            { "name": "List Templates", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/roadmap-templates?page=1&per_page=20&status=all" } },
+            { "name": "Create Template", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.data || json; if (data && data._id) pm.collectionVariables.set('templateId', data._id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Developer Roadmap\",\n  \"target_role\": \"Full Stack Developer\",\n  \"description\": \"A full stack learning roadmap\",\n  \"status\": \"published\",\n  \"nodes\": []\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/roadmap-templates" } },
+            { "name": "Update Template", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated Developer Roadmap\",\n  \"status\": \"published\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/roadmap-templates/{{templateId}}" } },
+            { "name": "Archive Template", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/roadmap-templates/{{templateId}}" } }
+          ]
+        },
+        {
+          "name": "Quizzes",
+          "item": [
+            { "name": "List Admin Quizzes", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/quizzes?page=1&per_page=20" } },
+            { "name": "Create Quiz", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.data || json; if (data && data._id) pm.collectionVariables.set('quizId', data._id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"video_id\": \"video-1\",\n  \"video_title\": \"Introduction\",\n  \"skill_name\": \"JavaScript\",\n  \"questions\": [\n    { \"question\": \"What is JavaScript?\", \"options\": [\"Language\", \"Database\", \"OS\", \"Editor\"], \"answer\": \"Language\" }\n  ]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/quizzes" } },
+            { "name": "Update Quiz", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"video_title\": \"Updated Introduction\",\n  \"questions\": [\n    { \"question\": \"What is JavaScript?\", \"options\": [\"Language\", \"Database\", \"OS\", \"Editor\"], \"answer\": \"Language\" }\n  ]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/quizzes/{{quizId}}" } },
+            { "name": "Quiz Attempts", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/quiz-attempts?page=1&per_page=20&passed=all" } }
+          ]
+        },
+        {
+          "name": "Media",
+          "item": [
+            { "name": "List Media", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/media?page=1&per_page=20" } },
+            { "name": "Upload Media", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.data || json; if (data && data._id) pm.collectionVariables.set('mediaId', data._id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }, { "key": "usage", "value": "Course image", "type": "text" }] }, "url": "{{baseUrl}}/admin/media" } },
+            { "name": "Delete Media", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/media/{{mediaId}}" } }
+          ]
+        },
+        {
+          "name": "Settings and Communication",
+          "item": [
+            { "name": "Get Settings", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/settings" } },
+            { "name": "Update Settings", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"settings\": {\n    \"site_name\": \"NextStep AI\",\n    \"support_email\": \"support@example.com\"\n  }\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/settings" } },
+            { "name": "Notification Templates", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/notification-templates" } },
+            { "name": "Create Notification Template", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Welcome\",\n  \"title\": \"Welcome to NextStep AI\",\n  \"message\": \"Thanks for joining\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/notification-templates" } },
+            { "name": "Send Announcement", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"System Announcement\",\n  \"message\": \"A new course is available.\",\n  \"audience\": \"all\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/announcements" } },
+            { "name": "Certificates", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/certificates?page=1&per_page=20" } },
+            { "name": "Delete Certificate", "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Duplicate certificate generated for testing\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/certificates/{{certificateId}}" } }
+          ]
+        }
+      ]
+    }
+  ]
+}
