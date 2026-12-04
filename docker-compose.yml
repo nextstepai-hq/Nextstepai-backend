@@ -35,8 +35,7 @@ services:
       APP_DEBUG: "true"
       APP_URL: http://localhost:8000
       DB_CONNECTION: mongodb
-      DB_HOST: mongodb
-      DB_PORT: 27017
+      MONGODB_URI: ${MONGODB_URI}
       DB_DATABASE: nextstep_db
       SESSION_DRIVER: file
       CACHE_STORE: file
@@ -54,9 +53,6 @@ services:
       - ./php.ini:/usr/local/etc/php/php.ini:ro
     networks:
       - nextstep_network
-    depends_on:
-      mongodb:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
       interval: 30s
