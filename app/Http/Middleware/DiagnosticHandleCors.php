@@ -14,7 +14,7 @@ class DiagnosticHandleCors extends HandleCors
         $response = parent::handle($request, $next);
 
         if ($request->isMethod('OPTIONS')) {
-            Log::info('CORS diagnostic response', [
+            Log::channel('stderr')->info('CORS diagnostic response', [
                 'method' => $request->method(),
                 'path' => $request->path(),
                 'status' => $response->getStatusCode(),
@@ -34,7 +34,7 @@ class DiagnosticHandleCors extends HandleCors
         if ($request->isMethod('OPTIONS')) {
             $cors = $this->container['config']->get('cors', []);
 
-            Log::info('CORS diagnostic middleware entered', [
+            Log::channel('stderr')->info('CORS diagnostic middleware entered', [
                 'method' => $request->method(),
                 'path' => $request->path(),
                 'origin' => $request->header('Origin'),
