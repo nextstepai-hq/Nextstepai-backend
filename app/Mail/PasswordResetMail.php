@@ -8,6 +8,8 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class PasswordResetMail extends Mailable implements ShouldQueue
 {
@@ -39,5 +41,12 @@ class PasswordResetMail extends Mailable implements ShouldQueue
                 'textBody' => $this->textBody,
             ],
         );
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        Log::error('Queued password reset email delivery failed.', [
+            'exception' => $exception->getMessage(),
+        ]);
     }
 }

@@ -202,7 +202,7 @@ class AuthController extends Controller
             Mail::to($user->email)->queue(new PasswordResetMail($textBody, $htmlBody, $appName));
 
             return response()->json([
-                'message' => 'If an account exists for that email, a password reset link has been sent.',
+                'message' => 'If an account exists for that email, password reset instructions will arrive shortly.',
             ]);
         } catch (ValidationException $e) {
             return response()->json([
