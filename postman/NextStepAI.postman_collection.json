@@ -2,12 +2,14 @@
   "info": {
     "_postman_id": "4a91e3a7-5b2e-4b5d-a2a7-fb782d0dbe21",
     "name": "NextStep AI API",
-    "description": "Postman collection for the NextStep AI Laravel backend.",
+    "description": "API smoke-test collection for the NextStep AI Laravel backend. Run against a staging environment where possible: several requests create, update, or delete data. Set adminToken to an administrator token for Admin requests and provide valid resource IDs for requests that need them.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8000/api" },
+    { "key": "baseUrl", "value": "https://nextstepai-backend-0zmp.onrender.com/api" },
+    { "key": "testEmail", "value": "" },
     { "key": "accessToken", "value": "" },
+    { "key": "adminToken", "value": "" },
     { "key": "userId", "value": "" },
     { "key": "courseId", "value": "" },
     { "key": "lessonId", "value": "" },
@@ -19,35 +21,110 @@
     { "key": "roleId", "value": "" },
     { "key": "skillId", "value": "" },
     { "key": "templateId", "value": "" },
+    { "key": "notificationTemplateId", "value": "" },
     { "key": "mediaId", "value": "" }
   ],
   "auth": {
     "type": "bearer",
     "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
   },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Endpoint does not return a server error', function () {",
+          "  pm.expect(pm.response.code).to.be.below(500);",
+          "});",
+          "pm.test('Response time is under 10 seconds', function () {",
+          "  pm.expect(pm.response.responseTime).to.be.below(10000);",
+          "});"
+        ]
+      }
+    }
+  ],
   "item": [
     {
       "name": "Public",
       "item": [
         {
+          "name": "CORS Preflight (Registration)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "OPTIONS",
+            "header": [
+              { "key": "Origin", "value": "https://nextstepai-frontend-4n65.vercel.app" },
+              { "key": "Access-Control-Request-Method", "value": "POST" },
+              { "key": "Access-Control-Request-Headers", "value": "authorization,content-type" }
+            ],
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('CORS allows the deployed frontend origin', function () {",
+                "  pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('https://nextstepai-frontend-4n65.vercel.app');",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
           "name": "Health",
           "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" }
         },
         {
+          "name": "Google OAuth Redirect (manual)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/google",
+            "description": "Requires Google OAuth credentials. Open manually; this request redirects to Google."
+          }
+        },
+        {
+          "name": "Google OAuth Callback (manual)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/google/callback",
+            "description": "OAuth provider callback; cannot be tested directly without a valid Google OAuth state/code."
+          }
+        },
+        {
           "name": "Register",
-          "event": [{
-            "listen": "test",
-            "script": { "exec": [
-              "const json = pm.response.json();",
-              "if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);",
-              "if (json.user && json.user.id) pm.collectionVariables.set('userId', json.user.id);"
-            ], "type": "text/javascript" }
-          }],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('testEmail', 'postman+' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);",
+                  "if (json.user && (json.user.id || json.user._id)) pm.collectionVariables.set('userId', json.user.id || json.user._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"postman@example.com\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/auth/register"
           }
         },
@@ -58,14 +135,14 @@
             "script": { "exec": [
               "const json = pm.response.json();",
               "if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);",
-              "if (json.user && json.user.id) pm.collectionVariables.set('userId', json.user.id);"
+              "if (json.user && (json.user.id || json.user._id)) pm.collectionVariables.set('userId', json.user.id || json.user._id);"
             ], "type": "text/javascript" }
           }],
           "request": {
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"postman@example.com\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/auth/login"
           }
         },
@@ -75,7 +152,7 @@
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"postman@example.com\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/auth/forgot-password"
           }
         },
@@ -178,6 +255,10 @@
           "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/resumes/{{resumeId}}" }
         },
         {
+          "name": "Download Resume",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/resumes/{{resumeId}}/download?format=pdf" }
+        },
+        {
           "name": "Update Resume",
           "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Full Stack Developer Resume\",\n  \"target_role\": \"Full Stack Developer\",\n  \"industry\": \"Technology\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/resumes/{{resumeId}}" }
         },
@@ -219,6 +300,10 @@
           "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/certificates" }
         },
         {
+          "name": "Download Certificate",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/certificates/{{certificateId}}/download?format=pdf" }
+        },
+        {
           "name": "Generate Certificate",
           "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.certificate || json.data || json; if (data && data._id) pm.collectionVariables.set('certificateId', data._id);"], "type": "text/javascript" } }],
           "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/certificates/generate/{{roadmapId}}" }
@@ -255,6 +340,10 @@
     },
     {
       "name": "Admin",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+      },
       "item": [
         {
           "name": "Users",
@@ -264,6 +353,7 @@
             { "name": "Update User Role", "request": { "method": "PATCH", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"role\": \"content_manager\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/users/{{userId}}/role" } },
             { "name": "Update User Status", "request": { "method": "PATCH", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/users/{{userId}}/status" } },
             { "name": "Send Password Reset", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/admin/users/{{userId}}/password-reset" } },
+            { "name": "Export Users", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/users/export?format=csv" } },
             { "name": "Delete User", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/users/{{userId}}" } }
           ]
         },
@@ -274,7 +364,8 @@
             { "name": "Reports", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/admin/reports?from=2026-01-01&to=2026-12-31", "host": ["{{baseUrl}}"], "path": ["admin", "reports"], "query": [{ "key": "from", "value": "2026-01-01" }, { "key": "to", "value": "2026-12-31" }] } } },
             { "name": "Audit Logs", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/audit-logs?page=1&per_page=20" } },
             { "name": "Resume Analyses", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/resume-analyses?page=1&per_page=20&status=all" } },
-            { "name": "Practice Reviews", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/practice-reviews" } }
+            { "name": "Practice Reviews", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/practice-reviews" } },
+            { "name": "Review Practice Task", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"approved\",\n  \"feedback\": \"Reviewed in Postman\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/practice-reviews/{{progressId}}" } }
           ]
         },
         {
@@ -326,6 +417,7 @@
           "item": [
             { "name": "List Media", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/media?page=1&per_page=20" } },
             { "name": "Upload Media", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.data || json; if (data && data._id) pm.collectionVariables.set('mediaId', data._id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [], "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }, { "key": "usage", "value": "Course image", "type": "text" }] }, "url": "{{baseUrl}}/admin/media" } },
+            { "name": "Download Media", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/media/{{mediaId}}/download" } },
             { "name": "Delete Media", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/admin/media/{{mediaId}}" } }
           ]
         },
@@ -335,7 +427,8 @@
             { "name": "Get Settings", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/settings" } },
             { "name": "Update Settings", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"settings\": {\n    \"site_name\": \"NextStep AI\",\n    \"support_email\": \"support@example.com\"\n  }\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/settings" } },
             { "name": "Notification Templates", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/notification-templates" } },
-            { "name": "Create Notification Template", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Welcome\",\n  \"title\": \"Welcome to NextStep AI\",\n  \"message\": \"Thanks for joining\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/notification-templates" } },
+            { "name": "Create Notification Template", "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json(); const data = json.data || json; if (data && (data._id || data.id)) pm.collectionVariables.set('notificationTemplateId', data._id || data.id);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Welcome\",\n  \"title\": \"Welcome to NextStep AI\",\n  \"message\": \"Thanks for joining\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/notification-templates" } },
+            { "name": "Update Notification Template", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Welcome\",\n  \"title\": \"Welcome to NextStep AI\",\n  \"message\": \"Thanks for joining\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/notification-templates/{{notificationTemplateId}}" } },
             { "name": "Send Announcement", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"System Announcement\",\n  \"message\": \"A new course is available.\",\n  \"audience\": \"all\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/announcements" } },
             { "name": "Certificates", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/admin/certificates?page=1&per_page=20" } },
             { "name": "Delete Certificate", "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Duplicate certificate generated for testing\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/admin/certificates/{{certificateId}}" } }
