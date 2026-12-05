@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserStats;
+use App\Mail\PasswordResetMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -198,13 +199,7 @@ class AuthController extends Controller
                 . '<p>Regards,<br>The ' . htmlspecialchars($appName) . ' Team</p>'
                 . '</div>';
 
-            Mail::send([], [], function ($message) use ($user, $textBody, $htmlBody) {
-                $message->to($user->email)
-                    ->subject('Reset your ' . config('app.name', 'NextStep') . ' password')
-                    ->replyTo(config('mail.from.address'))
-                    ->text($textBody)
-                    ->html($htmlBody);
-            });
+            Mail::to($user->email)->queue(new PasswordResetMail($textBody, $htmlBody, $appName));
 
             return response()->json([
                 'message' => 'If an account exists for that email, a password reset link has been sent.',
