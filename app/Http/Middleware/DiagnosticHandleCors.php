@@ -14,13 +14,23 @@ class DiagnosticHandleCors extends HandleCors
         $response = parent::handle($request, $next);
 
         if ($request->isMethod('OPTIONS')) {
+            $headersSent = headers_sent($outputFile, $outputLine);
+
             Log::channel('stderr')->info('CORS diagnostic response', [
+                'request_id' => $request->header('X-Request-ID'),
                 'method' => $request->method(),
                 'path' => $request->path(),
+                'response_class' => get_class($response),
                 'status' => $response->getStatusCode(),
+                'headers_sent' => $headersSent,
+                'headers_sent_file' => $headersSent ? $outputFile : null,
+                'headers_sent_line' => $headersSent ? $outputLine : null,
+                'response_header_names' => array_keys($response->headers->all()),
                 'allow_origin' => $response->headers->get('Access-Control-Allow-Origin'),
                 'allow_methods' => $response->headers->get('Access-Control-Allow-Methods'),
                 'allow_headers' => $response->headers->get('Access-Control-Allow-Headers'),
+                'vary' => $response->headers->get('Vary'),
+                'content_type' => $response->headers->get('Content-Type'),
             ]);
         }
 
@@ -35,6 +45,7 @@ class DiagnosticHandleCors extends HandleCors
             $cors = $this->container['config']->get('cors', []);
 
             Log::channel('stderr')->info('CORS diagnostic middleware entered', [
+                'request_id' => $request->header('X-Request-ID'),
                 'method' => $request->method(),
                 'path' => $request->path(),
                 'origin' => $request->header('Origin'),
