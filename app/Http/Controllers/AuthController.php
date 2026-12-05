@@ -174,8 +174,11 @@ class AuthController extends Controller
 
             Cache::put('password_reset_' . $user->email, $token, now()->addMinutes(60));
 
-            $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            $resetLink = "{$frontendUrl}/reset-password?token={$token}&email=" . urlencode($user->email);
+            $frontendUrl = $this->frontendUrl();
+            $resetLink = $frontendUrl . '/reset-password?' . http_build_query([
+                'token' => $token,
+                'email' => $user->email,
+            ], '', '&', PHP_QUERY_RFC3986);
             $appName = config('app.name', 'NextStep');
             $expiresAt = now()->addMinutes(60)->toDayDateTimeString();
 
@@ -310,16 +313,36 @@ class AuthController extends Controller
             $token = $user->createToken('access_token')->plainTextToken;
 
             // Redirect back to frontend with token
-            $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect()->to($frontendUrl . "/auth/google/callback?token={$token}&refresh_token={$token}");
+            $frontendUrl = $this->frontendUrl();
+            $callbackQuery = http_build_query([
+                'token' => $token,
+                'refresh_token' => $token,
+            ], '', '&', PHP_QUERY_RFC3986);
+
+            return redirect()->to($frontendUrl . '/auth/google/callback?' . $callbackQuery);
 
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Google Auth callback error: ' . $e->getMessage());
-            return redirect()->to(config('app.frontend_url', 'http://localhost:3000') . "/login?error=google_failed");
+            return redirect()->to($this->frontendUrl() . '/login?error=google_failed');
         }
     }
 
     // -------------------------------------------------------
+
+    private function frontendUrl(): string
+    {
+        $frontendUrl = rtrim((string) config('app.frontend_url', 'http://localhost:3000'), '/');
+        $frontendHost = parse_url($frontendUrl, PHP_URL_HOST);
+
+        if (app()->environment('production') && (
+            $frontendUrl === ''
+            || in_array($frontendHost, ['localhost', '127.0.0.1', '::1'], true)
+        )) {
+            return 'https://nextstepai-frontend-4n65.vercel.app';
+        }
+
+        return $frontendUrl;
+    }
 
     private function formatUser(User $user): array
     {
