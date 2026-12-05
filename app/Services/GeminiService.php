@@ -18,8 +18,7 @@ class GeminiService
     {
         $this->apiKey = config('services.gemini.key', env('GEMINI_API_KEY'));
         $this->youtubeApiKey = config('services.youtube.key', env('YOUTUBE_API_KEY'));
-        // Using v1beta and flash-latest as found in model list
-        $this->endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+        $this->endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
     }
 
     /**

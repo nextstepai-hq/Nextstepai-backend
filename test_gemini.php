@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 try {
     $apiKey = config('services.gemini.key', env('GEMINI_API_KEY'));
-    $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+    $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
     
     $prompt = "You are an expert career advisor and technical recruiter. 
             Analyze the following resume text against the target role and the user's personal goal.

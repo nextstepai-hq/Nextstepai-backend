@@ -34,7 +34,7 @@ class GeminiServiceTest extends TestCase
 
         $this->assertSame(['PHP'], $analysis['current_skills']);
         Http::assertSent(fn (Request $request) =>
-            $request->url() === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
+            $request->url() === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
             && $request->hasHeader('x-goog-api-key', 'test-gemini-key')
         );
     }

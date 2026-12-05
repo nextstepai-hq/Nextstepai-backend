@@ -2,12 +2,15 @@
   "info": {
     "_postman_id": "4a91e3a7-5b2e-4b5d-a2a7-fb782d0dbe21",
     "name": "NextStep AI API",
-    "description": "API smoke-test collection for the NextStep AI Laravel backend. Run against a staging environment where possible: several requests create, update, or delete data. Set adminToken to an administrator token for Admin requests and provide valid resource IDs for requests that need them.",
+    "description": "API smoke-test collection for the NextStep AI Laravel backend. Run against a staging environment where possible: several requests create, update, or delete data. Set adminToken to an administrator token for Admin requests and provide valid resource IDs for requests that need them. Password reset requests target sharjeel.graphics.web@gmail.com. The successful reset request changes that account's password; copy the token from the reset email into resetToken before running it.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "https://nextstepai-backend-0zmp.onrender.com/api" },
-    { "key": "testEmail", "value": "" },
+    { "key": "testEmail", "value": "sharjeel.graphics.web@gmail.com" },
+    { "key": "registerEmail", "value": "" },
+    { "key": "resetToken", "value": "" },
+    { "key": "newPassword", "value": "" },
     { "key": "accessToken", "value": "" },
     { "key": "adminToken", "value": "" },
     { "key": "userId", "value": "" },
@@ -104,7 +107,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('testEmail', 'postman+' + Date.now() + '@example.com');"
+                  "pm.collectionVariables.set('registerEmail', 'postman+' + Date.now() + '@example.com');"
                 ]
               }
             },
@@ -124,7 +127,7 @@
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/auth/register"
           }
         },
@@ -142,28 +145,100 @@
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"Password123!\"\n}", "options": { "raw": { "language": "json" } } },
             "url": "{{baseUrl}}/auth/login"
           }
         },
         {
           "name": "Forgot Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Forgot-password request is accepted', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().message).to.include('password reset link has been sent');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/forgot-password"
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "description": "Sends a real password-reset email to {{testEmail}}. Run this request first, then copy the token query parameter from the email's reset link into the resetToken collection variable."
           }
         },
         {
           "name": "Reset Password",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.collectionVariables.get('resetToken');",
+                  "if (!token || token === 'paste-reset-token') {",
+                  "  throw new Error('Copy the reset token from the email into the resetToken collection variable before running this request.');",
+                  "}",
+                  "const password = pm.collectionVariables.get('newPassword');",
+                  "if (!password || password.length < 8) {",
+                  "  throw new Error('Set newPassword to a password with at least 8 characters before running this request.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Password is reset successfully', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().message).to.eql('Password has been reset successfully.');",
+                  "});",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('resetToken', '');"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"postman@example.com\",\n  \"token\": \"paste-reset-token\",\n  \"password\": \"NewPassword123!\",\n  \"password_confirmation\": \"NewPassword123!\"\n}", "options": { "raw": { "language": "json" } } },
-            "url": "{{baseUrl}}/auth/reset-password"
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"{{newPassword}}\",\n  \"password_confirmation\": \"{{newPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/reset-password",
+            "description": "Changes the password for {{testEmail}}. Set resetToken from the reset email first. This request is intentionally guarded and will not run without a token."
+          }
+        },
+        {
+          "name": "Reset Password - Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid reset token is rejected', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().message).to.eql('Invalid or expired reset token.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"token\": \"invalid-postman-test-token\",\n  \"password\": \"PostmanInvalid123!\",\n  \"password_confirmation\": \"PostmanInvalid123!\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/reset-password",
+            "description": "Safe negative test: verifies an invalid reset token is rejected and does not change the account password."
           }
         },
         {
