@@ -21,7 +21,6 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 COPY . .
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/nextstep.conf
-COPY docker/php-fpm-cors-trace.conf /usr/local/etc/php-fpm.d/zzzz-cors-trace.conf
 
 RUN mkdir -p /app/storage/logs /app/bootstrap/cache \
     && chmod -R 775 /app/storage /app/bootstrap/cache \

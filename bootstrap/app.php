@@ -12,9 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Temporary diagnostic replacement; restore the default after checking Render logs.
-        $middleware->remove(\Illuminate\Http\Middleware\HandleCors::class);
-        $middleware->prepend(\App\Http\Middleware\DiagnosticHandleCors::class);
+        // Laravel 11 registers HandleCors globally by default.
 
         $middleware->api(prepend: [
             //
