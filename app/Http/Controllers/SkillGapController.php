@@ -30,6 +30,8 @@ class SkillGapController extends Controller
                 'description'     => 'nullable|string|max:10000',
                 'job_description' => 'nullable|string|max:10000',
                 'language'        => 'nullable|string|max:40',
+                'industry'        => 'nullable|string|max:160',
+                'experience_level'=> 'nullable|string|max:120',
                 'resume'          => 'nullable|file|mimes:pdf|max:10240',
             ]);
 
@@ -66,18 +68,55 @@ class SkillGapController extends Controller
                 $resumeText ?: "No resume provided. Analyze based on goal: $description",
                 $targetRole,
                 $description,
-                $language
+                $language,
+                $request->input('industry', ''),
+                $request->input('experience_level', '')
             );
 
             if (empty($analysis)) {
                 throw new \Exception("AI analysis failed to provide a valid response.");
             }
 
+            $skillImportance = collect($analysis['skill_importance'] ?? [])
+                ->filter(fn ($item) => is_array($item) && is_string($item['skill'] ?? null))
+                ->map(fn ($item) => [
+                    'skill' => $item['skill'],
+                    'market_usage_percent' => is_numeric($item['market_usage_percent'] ?? null)
+                        ? max(0, min(100, (int) $item['market_usage_percent']))
+                        : null,
+                    'interview_importance' => in_array($item['interview_importance'] ?? null, ['Critical', 'High', 'Medium', 'Helpful'], true)
+                        ? $item['interview_importance']
+                        : 'Medium',
+                    'reason' => is_string($item['reason'] ?? null) ? $item['reason'] : '',
+                ])
+                ->values()
+                ->all();
+            $industry = is_string($analysis['industry'] ?? null)
+                ? trim($analysis['industry'])
+                : '';
+            $industry = $industry !== '' ? $industry : ($request->input('industry', '') ?: 'Not specified');
+            $experienceLevel = is_string($analysis['experience_level'] ?? null)
+                ? trim($analysis['experience_level'])
+                : '';
+            $experienceLevel = $experienceLevel !== '' ? $experienceLevel : ($request->input('experience_level', '') ?: 'Not specified');
+            $currentSkills = is_array($analysis['current_skills'] ?? null)
+                ? array_values(array_unique(array_filter($analysis['current_skills'], 'is_string')))
+                : [];
+            $requiredSkills = is_array($analysis['required_skills'] ?? null)
+                ? array_values(array_unique(array_filter($analysis['required_skills'], 'is_string')))
+                : [];
+            $skillGaps = is_array($analysis['skill_gaps'] ?? null)
+                ? array_values(array_unique(array_filter($analysis['skill_gaps'], 'is_string')))
+                : [];
+
             $analysisRecord->update([
                 'status' => 'completed',
-                'current_skills' => $analysis['current_skills'] ?? [],
-                'required_skills' => $analysis['required_skills'] ?? [],
-                'skill_gaps' => $analysis['skill_gaps'] ?? [],
+                'current_skills' => $currentSkills,
+                'required_skills' => $requiredSkills,
+                'skill_gaps' => $skillGaps,
+                'industry' => $industry,
+                'experience_level' => $experienceLevel,
+                'skill_importance' => $skillImportance,
                 'completed_at' => now(),
             ]);
 
@@ -85,10 +124,13 @@ class SkillGapController extends Controller
                 'success'        => true,
                 'target_role'    => $targetRole,
                 'language'       => $language,
-                'current_skills' => $analysis['current_skills']  ?? [],
-                'required_skills'=> $analysis['required_skills'] ?? [],
-                'skill_gaps'     => $analysis['skill_gaps']     ?? [],
-                'gap_count'      => count($analysis['skill_gaps'] ?? []),
+                'current_skills' => $currentSkills,
+                'required_skills'=> $requiredSkills,
+                'skill_gaps'     => $skillGaps,
+                'industry'       => $industry,
+                'experience_level' => $experienceLevel,
+                'skill_importance' => $skillImportance,
+                'gap_count'      => count($skillGaps),
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {

@@ -19,6 +19,9 @@ class ResumeAnalysis extends Model
         'current_skills',
         'required_skills',
         'skill_gaps',
+        'industry',
+        'experience_level',
+        'skill_importance',
         'failure_message',
         'started_at',
         'completed_at',
@@ -29,6 +32,7 @@ class ResumeAnalysis extends Model
         'current_skills' => MongoArray::class,
         'required_skills' => MongoArray::class,
         'skill_gaps' => MongoArray::class,
+        'skill_importance' => MongoArray::class,
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
     ];

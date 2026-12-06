@@ -24,7 +24,14 @@ class GeminiService
     /**
      * Analyze resume text against target role and description to find skill gaps
      */
-    public function analyzeSkillGap(string $resumeText, string $targetRole, string $description, string $language = 'English'): array
+    public function analyzeSkillGap(
+        string $resumeText,
+        string $targetRole,
+        string $description,
+        string $language = 'English',
+        string $industry = '',
+        string $experienceLevel = ''
+    ): array
     {
         $prompt = "You are an expert career advisor and technical recruiter.
             Analyze the following resume text against the target role and the user's personal goal.
@@ -32,6 +39,8 @@ class GeminiService
             Target Role: {$targetRole}
             User's Goal/Description: {$description}
             Preferred Learning Language: {$language}
+            User-provided industry (if any): {$industry}
+            User-provided experience level (if any): {$experienceLevel}
             
             Resume Text:
             {$resumeText}
@@ -40,8 +49,14 @@ class GeminiService
             1. Current Skills (found in resume that are relevant to the role)
             2. Required Skills (standard industry requirements for this role)
             3. Skill Gaps (required skills missing or weak in the resume)
+            4. Best-fit industry and experience level, using the resume when the user did not provide them.
+            5. For each required skill, estimate its percentage of relevant role postings that commonly mention it (0-100), and its interview importance (Critical, High, Medium, or Helpful). These are directional estimates, not official market statistics.
             
-            Return ONLY a valid JSON object with these keys: 'current_skills' (array), 'required_skills' (array), 'skill_gaps' (array).";
+            Return ONLY a valid JSON object with these keys:
+            'current_skills' (array), 'required_skills' (array), 'skill_gaps' (array),
+            'industry' (string), 'experience_level' (string),
+            'skill_importance' (array of objects with 'skill' (string), 'market_usage_percent' (integer 0-100),
+            'interview_importance' (Critical, High, Medium, or Helpful), and 'reason' (short string)).";
 
         $response = $this->callGemini($prompt);
         $analysis = json_decode($response, true);
@@ -51,6 +66,107 @@ class GeminiService
         }
 
         return $analysis;
+    }
+
+    /**
+     * Generate an industry- and experience-calibrated assessment for existing skills.
+     */
+    public function generateSkillAssessment(
+        array $skills,
+        string $targetRole,
+        string $industry,
+        string $experienceLevel,
+        string $language = 'English'
+    ): array {
+        $context = json_encode([
+            'target_role' => $targetRole,
+            'industry' => $industry,
+            'experience_level' => $experienceLevel,
+            'skills_to_test' => array_values($skills),
+            'language' => $language,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $prompt = "You are an industry hiring panel and skills assessor. Create a fair, practical MCQ assessment using this context JSON:\n{$context}\n\n"
+            . "Return exactly 5 questions for EACH skill in skills_to_test. Keep questions appropriate to the target role, industry, and experience level. "
+            . "Use realistic work and interview scenarios, not trivia. Write questions, options, explanations, and reasons in the requested language, while preserving technical terms. "
+            . "For each skill include a directional estimate (0-100) of how commonly it is used in relevant industry roles, not an official statistic, and interview importance from Critical, High, Medium, Helpful. "
+            . "Each question must have exactly four distinct options and exactly one correct answer. "
+            . "Return ONLY a JSON object with a 'skills' array. Each skill item must contain 'skill_name', 'market_usage_percent' (integer 0-100), "
+            . "'interview_importance', 'importance_reason', and 'questions'. Each question must contain 'question', 'options' (four strings), "
+            . "'correct_answer' (exactly one option), 'explanation', and 'difficulty' (Beginner, Intermediate, or Advanced).";
+
+        $response = $this->callGemini($prompt);
+        $decoded = json_decode($response, true);
+        $groups = $decoded['skills'] ?? null;
+
+        if (!is_array($groups)) {
+            throw new AIServiceUnavailableException('The AI service returned an invalid skills assessment.');
+        }
+
+        $normalizedGroups = [];
+        foreach ($skills as $skill) {
+            $group = collect($groups)->first(
+                fn ($item) => is_array($item)
+                    && strtolower(trim((string) ($item['skill_name'] ?? ''))) === strtolower(trim($skill))
+            );
+            $questions = $group['questions'] ?? null;
+            $usagePercent = $group['market_usage_percent'] ?? null;
+            $interviewImportance = $group['interview_importance'] ?? null;
+
+            if (
+                !is_array($group)
+                || !is_array($questions)
+                || count($questions) !== 5
+                || !is_numeric($usagePercent)
+                || (int) $usagePercent < 0
+                || (int) $usagePercent > 100
+                || !in_array($interviewImportance, ['Critical', 'High', 'Medium', 'Helpful'], true)
+            ) {
+                throw new AIServiceUnavailableException("The AI service returned incomplete assessment data for {$skill}.");
+            }
+
+            $validatedQuestions = [];
+            foreach ($questions as $question) {
+                if (!is_array($question)) {
+                    throw new AIServiceUnavailableException("The AI service returned an invalid question for {$skill}.");
+                }
+
+                $options = $question['options'] ?? null;
+                $correctAnswer = $question['correct_answer'] ?? null;
+                if (
+                    !is_string($question['question'] ?? null)
+                    || !is_array($options)
+                    || count($options) !== 4
+                    || count(array_filter($options, 'is_string')) !== 4
+                    || count(array_unique($options)) !== 4
+                    || !is_string($correctAnswer)
+                    || !in_array($correctAnswer, $options, true)
+                    || !is_string($question['explanation'] ?? null)
+                ) {
+                    throw new AIServiceUnavailableException("The AI service returned an invalid question for {$skill}.");
+                }
+
+                $validatedQuestions[] = [
+                    'question' => $question['question'],
+                    'options' => array_values($options),
+                    'correct_answer' => $correctAnswer,
+                    'explanation' => $question['explanation'],
+                    'difficulty' => in_array($question['difficulty'] ?? null, ['Beginner', 'Intermediate', 'Advanced'], true)
+                        ? $question['difficulty']
+                        : 'Intermediate',
+                ];
+            }
+
+            $normalizedGroups[] = [
+                'skill_name' => $skill,
+                'market_usage_percent' => (int) $usagePercent,
+                'interview_importance' => $interviewImportance,
+                'importance_reason' => (string) ($group['importance_reason'] ?? ''),
+                'questions' => $validatedQuestions,
+            ];
+        }
+
+        return $normalizedGroups;
     }
 
     /**

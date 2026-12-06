@@ -13,6 +13,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\QuizController;
+use App\Http\Controllers\SkillAssessmentController;
 use App\Http\Controllers\CareerCatalogController;
 use App\Http\Controllers\RoadmapTemplateController;
 use App\Http\Controllers\AdminMediaController;
@@ -66,6 +67,8 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function () {
 
     // Skill Gap Analysis
     Route::post('/skill-gap/analyze', [SkillGapController::class, 'analyze']);
+    Route::post('/skill-assessments', [SkillAssessmentController::class, 'generate']);
+    Route::post('/skill-assessments/{id}/submit', [SkillAssessmentController::class, 'submit']);
     Route::get('/announcements', [AnnouncementController::class, 'learnerIndex']);
     Route::get('/roadmap-templates', [RoadmapTemplateController::class, 'learnerIndex']);
 

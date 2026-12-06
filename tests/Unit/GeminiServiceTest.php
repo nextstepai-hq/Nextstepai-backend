@@ -70,4 +70,80 @@ class GeminiServiceTest extends TestCase
             'Build web applications'
         );
     }
+
+    public function test_skill_assessment_returns_valid_questions_and_role_relevance(): void
+    {
+        config(['services.gemini.key' => 'test-gemini-key']);
+        $questions = array_map(fn ($number) => [
+            'question' => "PHP scenario {$number}?",
+            'options' => ['One', 'Two', 'Three', 'Four'],
+            'correct_answer' => 'Two',
+            'explanation' => 'Two is correct for this scenario.',
+            'difficulty' => 'Intermediate',
+        ], range(1, 5));
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => [
+                        'parts' => [[
+                            'text' => json_encode([
+                                'skills' => [[
+                                    'skill_name' => 'PHP',
+                                    'market_usage_percent' => 82,
+                                    'interview_importance' => 'High',
+                                    'importance_reason' => 'Common backend interview topic.',
+                                    'questions' => $questions,
+                                ]],
+                            ]),
+                        ]],
+                    ],
+                ]],
+            ]),
+        ]);
+
+        $assessment = (new GeminiService())->generateSkillAssessment(
+            ['PHP'],
+            'Backend Developer',
+            'FinTech',
+            'Mid-level',
+            'English'
+        );
+
+        $this->assertCount(1, $assessment);
+        $this->assertSame(82, $assessment[0]['market_usage_percent']);
+        $this->assertSame('High', $assessment[0]['interview_importance']);
+        $this->assertCount(5, $assessment[0]['questions']);
+    }
+
+    public function test_skill_assessment_rejects_incomplete_question_sets(): void
+    {
+        config(['services.gemini.key' => 'test-gemini-key']);
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => [
+                        'parts' => [[
+                            'text' => json_encode([
+                                'skills' => [[
+                                    'skill_name' => 'PHP',
+                                    'market_usage_percent' => 82,
+                                    'interview_importance' => 'High',
+                                    'questions' => [],
+                                ]],
+                            ]),
+                        ]],
+                    ],
+                ]],
+            ]),
+        ]);
+
+        $this->expectException(AIServiceUnavailableException::class);
+        (new GeminiService())->generateSkillAssessment(
+            ['PHP'],
+            'Backend Developer',
+            'FinTech',
+            'Mid-level'
+        );
+    }
 }
