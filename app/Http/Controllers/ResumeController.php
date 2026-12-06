@@ -196,7 +196,7 @@ class ResumeController extends Controller
         }
 
         $path = $request->file('image')->store('resume-photos', 'public');
-        $photoUrl = url(Storage::url($path));
+        $photoUrl = rtrim($request->getSchemeAndHttpHost(), '/') . '/storage/' . ltrim($path, '/');
 
         $metaData = $resume->meta_data ?? [];
         $resumeData = $resume->resume_data ?? [];

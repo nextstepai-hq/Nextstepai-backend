@@ -51,7 +51,7 @@ class ProfileController extends Controller
 
         // Store new avatar
         $path = $request->file('image')->store('avatars', 'public');
-        $user->avatar = url(Storage::url($path));
+        $user->avatar = rtrim($request->getSchemeAndHttpHost(), '/') . '/storage/' . ltrim($path, '/');
         $user->save();
 
         return response()->json([

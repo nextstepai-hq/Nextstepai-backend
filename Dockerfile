@@ -29,4 +29,4 @@ RUN mkdir -p /app/storage/logs /app/bootstrap/cache \
 
 EXPOSE 8000
 
-CMD ["/bin/sh", "-c", "sed -i \"s/{{PORT}}/${PORT:-8000}/g\" /etc/nginx/conf.d/default.conf && /usr/bin/supervisord -c /etc/supervisor/supervisord.conf"]
+CMD ["/bin/sh", "-c", "mkdir -p /app/storage/app/public && php artisan storage:link --force && sed -i \"s/{{PORT}}/${PORT:-8000}/g\" /etc/nginx/conf.d/default.conf && /usr/bin/supervisord -c /etc/supervisor/supervisord.conf"]
