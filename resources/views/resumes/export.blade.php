@@ -12,6 +12,9 @@
             border-radius: 14px;
         }
         .header { border-bottom: 2px solid #d9e2ef; padding-bottom: 16px; margin-bottom: 18px; }
+        .header-table { width: 100%; border-collapse: collapse; }
+        .header-table td { border: 0; vertical-align: top; }
+        .resume-photo { width: 80px; height: 100px; }
         .muted { color: #586576; }
         .section { margin-top: 18px; }
         .section-title {
@@ -56,14 +59,25 @@
 
 <div class="resume {{ $templateClass }}">
     <div class="header">
-        <h1 style="font-size: 28px;">{{ $personal['full_name'] ?? 'Professional Candidate' }}</h1>
-        <p style="font-size: 14px; margin-top: 6px;">{{ $personal['professional_title'] ?? ($resume->target_role ?? 'Professional Resume') }}</p>
-        <p class="muted" style="margin-top: 8px;">
-            {{ $personal['email'] ?? '' }}
-            @if(!empty($personal['phone'])) | {{ $personal['phone'] }} @endif
-            @if(!empty($personal['linkedin_url'])) | {{ $personal['linkedin_url'] }} @endif
-            @if(!empty($personal['location'])) | {{ $personal['location'] }} @endif
-        </p>
+        <table class="header-table">
+            <tr>
+                <td>
+                    <h1 style="font-size: 28px;">{{ $personal['full_name'] ?? 'Professional Candidate' }}</h1>
+                    <p style="font-size: 14px; margin-top: 6px;">{{ $personal['professional_title'] ?? ($resume->target_role ?? 'Professional Resume') }}</p>
+                    <p class="muted" style="margin-top: 8px;">
+                        {{ $personal['email'] ?? '' }}
+                        @if(!empty($personal['phone'])) | {{ $personal['phone'] }} @endif
+                        @if(!empty($personal['linkedin_url'])) | {{ $personal['linkedin_url'] }} @endif
+                        @if(!empty($personal['location'])) | {{ $personal['location'] }} @endif
+                    </p>
+                </td>
+                @if($photoDataUri)
+                    <td style="width: 90px; text-align: right;">
+                        <img class="resume-photo" src="{{ $photoDataUri }}" alt="Profile photo">
+                    </td>
+                @endif
+            </tr>
+        </table>
     </div>
 
     <div class="section">

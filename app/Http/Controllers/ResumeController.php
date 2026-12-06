@@ -7,6 +7,7 @@ use App\Services\GeminiService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpWord\SimpleType\Jc;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
 use Smalot\PdfParser\Parser;
@@ -229,6 +230,7 @@ class ResumeController extends Controller
             return $this->generateResumeDocx($resume);
         }
 
+        $data['photoDataUri'] = $this->getResumePhotoDataUri($resume);
         $pdf = Pdf::loadView('resumes.export', $data)->setPaper('a4', 'portrait');
 
         return $pdf->download($this->buildFilename($resume, 'pdf'));
@@ -255,6 +257,15 @@ class ResumeController extends Controller
         $skills = data_get($resume, 'resume_data.skills', []);
         $experience = data_get($resume, 'resume_data.work_experience', []);
         $education = data_get($resume, 'resume_data.education', []);
+
+        $photoPath = $this->getStoredResumePhotoPath($resume);
+        if ($photoPath) {
+            $photoParagraph = $section->addTextRun(['alignment' => Jc::CENTER]);
+            $photoParagraph->addImage($photoPath, [
+                'width' => 90,
+                'height' => 112,
+            ]);
+        }
 
         $section->addText($personal['full_name'] ?? 'Professional Candidate', ['bold' => true, 'size' => 22], ['alignment' => 'center']);
         $section->addText($personal['professional_title'] ?? ($resume->target_role ?? 'Professional Resume'), ['size' => 14], ['alignment' => 'center']);
@@ -292,6 +303,48 @@ class ResumeController extends Controller
         $writer->save($tempFile);
 
         return response()->download($tempFile, $filename)->deleteFileAfterSend(true);
+    }
+
+    protected function getStoredResumePhotoPath(Resume $resume): ?string
+    {
+        $photoUrl = $resume->photo_url ?: data_get($resume->resume_data, 'personal_info.photo_url_placeholder');
+        $urlPath = is_string($photoUrl) ? parse_url($photoUrl, PHP_URL_PATH) : null;
+
+        if (!is_string($urlPath) || !str_contains($urlPath, '/storage/')) {
+            return null;
+        }
+
+        $storagePath = substr($urlPath, strpos($urlPath, '/storage/') + strlen('/storage/'));
+        if (!preg_match('~\A(?:avatars|resume-photos)/[A-Za-z0-9][A-Za-z0-9._-]*\z~D', $storagePath)) {
+            return null;
+        }
+
+        if (!Storage::disk('public')->exists($storagePath)) {
+            return null;
+        }
+
+        return Storage::disk('public')->path($storagePath);
+    }
+
+    protected function getResumePhotoDataUri(Resume $resume): ?string
+    {
+        $photoPath = $this->getStoredResumePhotoPath($resume);
+        if (!$photoPath) {
+            return null;
+        }
+
+        $mimeType = mime_content_type($photoPath);
+
+        if (!in_array($mimeType, ['image/jpeg', 'image/png', 'image/gif'], true)) {
+            return null;
+        }
+
+        $contents = file_get_contents($photoPath);
+        if ($contents === false) {
+            return null;
+        }
+
+        return 'data:' . $mimeType . ';base64,' . base64_encode($contents);
     }
 
     protected function buildFilename(Resume $resume, string $extension): string
