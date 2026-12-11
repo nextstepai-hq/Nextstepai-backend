@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             FullApiSeeder::class,
             DemoDataSeeder::class,
+            GeneralUserFeatureSeeder::class,
         ]);
     }
 }
