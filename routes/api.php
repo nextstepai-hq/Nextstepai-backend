@@ -46,6 +46,7 @@ Route::prefix('auth')->group(function () {
 
 // Public certificate verification
 Route::get('/certificates/verify/{id}', [CertificateController::class, 'verify']);
+Route::get('/social-links', [PlatformSettingsController::class, 'socialLinks']);
 
 // Courses - Public read access
 Route::prefix('courses')->group(function () {

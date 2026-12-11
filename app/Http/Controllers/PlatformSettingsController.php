@@ -13,6 +13,10 @@ class PlatformSettingsController extends Controller
         'support_email' => ['type' => 'email', 'max' => 255],
         'support_url' => ['type' => 'url', 'max' => 2048],
         'maintenance_notice' => ['type' => 'string', 'max' => 1000],
+        'social_link_1_label' => ['type' => 'string', 'max' => 40],
+        'social_link_1_url' => ['type' => 'url:http,https', 'max' => 2048],
+        'social_link_2_label' => ['type' => 'string', 'max' => 40],
+        'social_link_2_url' => ['type' => 'url:http,https', 'max' => 2048],
     ];
 
     public function index()
@@ -21,6 +25,28 @@ class PlatformSettingsController extends Controller
             'data' => PlatformSetting::whereIn('key', array_keys(self::ALLOWED_SETTINGS))
                 ->get(['key', 'value']),
         ]);
+    }
+
+    public function socialLinks()
+    {
+        $settings = PlatformSetting::whereIn('key', [
+            'social_link_1_label',
+            'social_link_1_url',
+            'social_link_2_label',
+            'social_link_2_url',
+        ])->pluck('value', 'key');
+
+        $links = collect([1, 2])
+            ->map(function ($number) use ($settings) {
+                $label = $settings->get("social_link_{$number}_label");
+                $url = $settings->get("social_link_{$number}_url");
+
+                return $label && $url ? ['label' => $label, 'url' => $url] : null;
+            })
+            ->filter()
+            ->values();
+
+        return response()->json(['data' => $links]);
     }
 
     public function update(Request $request)
