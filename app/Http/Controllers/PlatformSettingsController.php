@@ -8,11 +8,24 @@ use Illuminate\Http\Request;
 
 class PlatformSettingsController extends Controller
 {
+    private const SOCIAL_PLATFORMS = [
+        ['key' => 'social_youtube_url', 'label' => 'YouTube'],
+        ['key' => 'social_instagram_url', 'label' => 'Instagram'],
+        ['key' => 'social_tiktok_url', 'label' => 'TikTok'],
+        ['key' => 'social_linkedin_url', 'label' => 'LinkedIn'],
+        ['key' => 'social_facebook_url', 'label' => 'Facebook'],
+    ];
+
     private const ALLOWED_SETTINGS = [
         'site_name' => ['type' => 'string', 'max' => 120],
         'support_email' => ['type' => 'email', 'max' => 255],
         'support_url' => ['type' => 'url', 'max' => 2048],
         'maintenance_notice' => ['type' => 'string', 'max' => 1000],
+        'social_youtube_url' => ['type' => 'url:http,https', 'max' => 2048],
+        'social_instagram_url' => ['type' => 'url:http,https', 'max' => 2048],
+        'social_tiktok_url' => ['type' => 'url:http,https', 'max' => 2048],
+        'social_linkedin_url' => ['type' => 'url:http,https', 'max' => 2048],
+        'social_facebook_url' => ['type' => 'url:http,https', 'max' => 2048],
         'social_link_1_label' => ['type' => 'string', 'max' => 40],
         'social_link_1_url' => ['type' => 'url:http,https', 'max' => 2048],
         'social_link_2_label' => ['type' => 'string', 'max' => 40],
@@ -29,14 +42,26 @@ class PlatformSettingsController extends Controller
 
     public function socialLinks()
     {
-        $settings = PlatformSetting::whereIn('key', [
+        $customKeys = [
             'social_link_1_label',
             'social_link_1_url',
             'social_link_2_label',
             'social_link_2_url',
-        ])->pluck('value', 'key');
+        ];
+        $platformKeys = array_column(self::SOCIAL_PLATFORMS, 'key');
+        $settings = PlatformSetting::whereIn('key', array_merge($platformKeys, $customKeys))
+            ->pluck('value', 'key');
 
-        $links = collect([1, 2])
+        $platformLinks = collect(self::SOCIAL_PLATFORMS)
+            ->map(function ($platform) use ($settings) {
+                $url = $settings->get($platform['key']);
+
+                return $url ? ['label' => $platform['label'], 'url' => $url] : null;
+            })
+            ->filter()
+            ->values();
+
+        $customLinks = collect([1, 2])
             ->map(function ($number) use ($settings) {
                 $label = $settings->get("social_link_{$number}_label");
                 $url = $settings->get("social_link_{$number}_url");
@@ -45,6 +70,7 @@ class PlatformSettingsController extends Controller
             })
             ->filter()
             ->values();
+        $links = $platformLinks->concat($customLinks)->values();
 
         return response()->json(['data' => $links]);
     }
