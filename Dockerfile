@@ -19,6 +19,7 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --ignore-platform-req=ext-mongodb
 
 COPY . .
+COPY php.ini /usr/local/etc/php/conf.d/99-nextstep.ini
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/nextstep.conf
 

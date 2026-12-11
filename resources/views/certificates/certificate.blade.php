@@ -187,7 +187,11 @@
                     </tr>
                 </table>
                 <div class="rule"></div>
+<<<<<<< HEAD
 <!-- i am sharjeel -->
+=======
+<!-- sharjeel -->
+>>>>>>> orignal
                 <p class="eyebrow">Certificate of Completion</p>
                 <h1 class="title">A milestone worth celebrating</h1>
                 <p class="subtitle">Recognition of dedication, learning, and professional growth</p>
