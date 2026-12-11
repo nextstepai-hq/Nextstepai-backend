@@ -1,230 +1,458 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>NextStep AI — Certificate of Completion</title>
-    <style>
-        @page { size: 320mm 200mm; margin: 0; }
-        * { box-sizing: border-box; }
-        html, body { margin: 0; padding: 0; }
-        body {
-            color: #172b49;
-            font-family: "DejaVu Sans", Arial, sans-serif;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
-        .page {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 320mm;
-            height: 200mm;
-            overflow: hidden;
-            background: #fffefa;
-        }
-        .certificate {
-            position: relative;
-            width: 320mm;
-            height: 200mm;
-            overflow: hidden;
-            padding: 45mm 65mm 55mm;
-            background: #fffefa;
-        }
-        .certificate-border {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 320mm;
-            height: 200mm;
-            z-index: 0;
-        }
-        .watermark {
-            position: absolute;
-            top: 42mm;
-            left: 120mm;
-            width: 78mm;
-            height: 78mm;
-            opacity: .055;
-            z-index: 1;
-        }
-        .content { position: relative; z-index: 2; }
-        table { border-collapse: collapse; }
-        .header { width: 100%; }
-        .header td { vertical-align: middle; }
-        .brand { width: 38%; }
-        .badge-cell { width: 24%; text-align: center; }
-        .meta-cell { width: 38%; }
-        .logo { width: 31mm; height: 23mm; object-fit: contain; }
-        .badge { width: 20mm; height: 20mm; object-fit: contain; margin-left: 4mm; }
-        .meta {
-            text-align: right;
-            color: #65748a;
-            font-size: 8pt;
-            line-height: 1.7;
-        }
-        .meta .kicker {
-            color: #bc642e;
-            font-size: 7pt;
-            font-weight: bold;
-            letter-spacing: 1.1pt;
-        }
-        .meta strong { color: #18365a; }
-        .rule { height: .35mm; margin: 1.5mm 0 3mm; background: #e4e9f0; }
-        .eyebrow {
-            margin: 0;
-            color: #bd682f;
-            font-size: 8pt;
-            font-weight: bold;
-            letter-spacing: 2.2pt;
-            text-align: center;
-            text-transform: uppercase;
-        }
-        .title {
-            margin: 2mm 0 1mm;
-            color: #102b4c;
-            font-family: "DejaVu Serif", Georgia, serif;
-            font-size: 24pt;
-            font-weight: bold;
-            text-align: center;
-        }
-        .subtitle {
-            margin: 0;
-            color: #718096;
-            font-size: 9pt;
-            text-align: center;
-        }
-        .recipient-label {
-            margin: 3mm 0 1mm;
-            color: #617086;
-            font-size: 9pt;
-            text-align: center;
-        }
-        .recipient {
-            margin: 0;
-            color: #18365a;
-            font-family: "DejaVu Serif", Georgia, serif;
-            font-size: 29pt;
-            font-weight: bold;
-            text-align: center;
-        }
-        .accent {
-            width: 23mm;
-            height: .7mm;
-            margin: 2mm auto 2.5mm;
-            background: #dc9146;
-        }
-        .description {
-            margin: 0 auto;
-            color: #596b80;
-            font-size: 9pt;
-            line-height: 1.6;
-            text-align: center;
-        }
-        .role {
-            margin: 1.5mm 0 0;
-            color: #bd682f;
-            font-family: "DejaVu Serif", Georgia, serif;
-            font-size: 18pt;
-            font-weight: bold;
-            text-align: center;
-        }
-        .footer {
-            width: 100%;
-            margin-top: 3mm;
-            border-top: .3mm solid #e4e9f0;
-        }
-        .footer td { padding-top: 3mm; vertical-align: bottom; }
-        .issuer { width: 38%; }
-        .qr { width: 24%; text-align: center; }
-        .verification { width: 38%; text-align: right; }
-        .signature { width: 38mm; height: 16mm; object-fit: contain; }
-        .signature-line { width: 42mm; margin-top: -1mm; border-top: .25mm solid #9aa7b7; }
-        .label {
-            margin: 1mm 0 0;
-            color: #758397;
-            font-size: 6.5pt;
-            font-weight: bold;
-            letter-spacing: .8pt;
-        }
-        .issuer-name {
-            margin: 1mm 0 0;
-            color: #18365a;
-            font-family: "DejaVu Serif", Georgia, serif;
-            font-size: 9pt;
-            font-weight: bold;
-        }
-        .qr-image { width: 21mm; height: 21mm; }
-        .qr-caption { margin: 1mm 0 0; color: #758397; font-size: 6.5pt; }
-        .verification .label { margin-bottom: 1.5mm; }
-        .code {
-            color: #18365a;
-            font-family: "DejaVu Sans Mono", monospace;
-            font-size: 8pt;
-            font-weight: bold;
-        }
-        .issued { margin-top: 2mm; color: #68798e; font-size: 7.5pt; }
-    </style>
-</head>
-<body>
-    <div class="page">
-        <div class="certificate">
-            <img class="certificate-border" src="{{ $border_data_uri }}" alt="">
-            <img class="watermark" src="{{ $logo_data_uri }}" alt="">
-            <div class="content">
-                <table class="header">
-                    <tr>
-                        <td class="brand">
-                            <img class="logo" src="{{ $logo_data_uri }}" alt="NextStep AI">
-                        </td>
-                        <td class="badge-cell">
-                            <img class="badge" src="{{ $badge_data_uri }}" alt="Certificate of achievement">
-                        </td>
-                        <td class="meta meta-cell">
-                            <div class="kicker">OFFICIAL LEARNING CREDENTIAL</div>
-                            <div><strong>Issued:</strong> {{ $issued_at }}</div>
-                            <div><strong>Certificate ID:</strong> {{ $certificate_code }}</div>
-                        </td>
-                    </tr>
-                </table>
-                <div class="rule"></div>
-<<<<<<< HEAD
-<!-- i am sharjeel -->
-=======
-<!-- sharjeel -->
->>>>>>> orignal
-                <p class="eyebrow">Certificate of Completion</p>
-                <h1 class="title">A milestone worth celebrating</h1>
-                <p class="subtitle">Recognition of dedication, learning, and professional growth</p>
-                <p class="recipient-label">This certificate is proudly presented to</p>
-                <h2 class="recipient">{{ $user_name }}</h2>
-                <div class="accent"></div>
-                <p class="description">
-                    for successfully completing the professional learning roadmap<br>
-                    and demonstrating commitment to continued growth in
-                </p>
-                <p class="role">{{ $target_role }}</p>
+<meta charset="UTF-8">
+<title>NextStep AI - Certificate of Completion</title>
 
-                <table class="footer">
-                    <tr>
-                        <td class="issuer">
-                            <img class="signature" src="{{ $signature_data_uri }}" alt="Authorized signature">
-                            <div class="signature-line"></div>
-                            <p class="issuer-name">NextStep AI Team</p>
-                            <p class="label">PROGRAM ADMINISTRATION</p>
-                        </td>
-                        <td class="qr">
-                            <img class="qr-image" src="{{ $qr_code }}" alt="Certificate verification QR code">
-                            <p class="qr-caption">Scan to verify online</p>
-                        </td>
-                        <td class="verification">
-                            <p class="label">VERIFICATION ID</p>
-                            <div class="code">{{ $certificate_code }}</div>
-                            <p class="issued">Authenticity can be confirmed online.</p>
-                        </td>
-                    </tr>
-                </table>
-            </div>
+<style>
+    @page {
+        size: 320mm 200mm;
+        margin: 0;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 320mm;
+        height: 200mm;
+    }
+
+    body {
+        font-family: "DejaVu Sans", Arial, sans-serif;
+        color: #183452;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page {
+        position: relative;
+        width: 320mm;
+        height: 200mm;
+        overflow: hidden;
+        background: #fffefa;
+    }
+
+    /* Decorative border */
+    .border-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 320mm;
+        height: 200mm;
+        z-index: 0;
+    }
+
+    /* Background watermark */
+    .watermark {
+        position: absolute;
+        width: 75mm;
+        height: 75mm;
+        left: 122.5mm;
+        top: 65mm;
+        opacity: 0.045;
+        z-index: 1;
+    }
+
+    /* Main safe content area */
+    .content {
+        position: absolute;
+        top: 21mm;
+        left: 27mm;
+        width: 266mm;
+        height: 158mm;
+        z-index: 2;
+    }
+
+    table {
+        border-collapse: collapse;
+    }
+
+    /* HEADER */
+    .header {
+        width: 100%;
+        height: 26mm;
+    }
+
+    .header td {
+        vertical-align: middle;
+    }
+
+    .logo-cell {
+        width: 36%;
+        text-align: left;
+    }
+
+    .badge-cell {
+        width: 28%;
+        text-align: center;
+    }
+
+    .meta-cell {
+        width: 36%;
+        text-align: right;
+    }
+
+    .logo {
+        width: 34mm;
+        height: 24mm;
+        object-fit: contain;
+    }
+
+    .badge {
+        width: 19mm;
+        height: 19mm;
+        object-fit: contain;
+    }
+
+    .meta-kicker {
+        font-size: 7pt;
+        font-weight: bold;
+        color: #b77a2e;
+        letter-spacing: 1.5pt;
+        margin-bottom: 3mm;
+    }
+
+    .meta-text {
+        font-size: 8pt;
+        color: #718096;
+        line-height: 1.9;
+    }
+
+    .meta-text strong {
+        color: #183452;
+    }
+
+    .divider {
+        width: 100%;
+        height: 0.4mm;
+        background: #e8dfce;
+        margin-top: 3mm;
+    }
+
+    /* MAIN CONTENT */
+    .main {
+        width: 100%;
+        text-align: center;
+        padding-top: 9mm;
+    }
+
+    .eyebrow {
+        color: #b77a2e;
+        font-size: 9pt;
+        font-weight: bold;
+        letter-spacing: 3pt;
+        margin: 0 0 3mm;
+        text-transform: uppercase;
+    }
+
+    .title {
+        font-family: "DejaVu Serif", Georgia, serif;
+        font-size: 25pt;
+        font-weight: bold;
+        color: #183452;
+        margin: 0 0 2mm;
+    }
+
+    .subtitle {
+        color: #718096;
+        font-size: 9pt;
+        margin: 0;
+    }
+
+    .recipient-label {
+        color: #718096;
+        font-size: 9pt;
+        margin: 8mm 0 2mm;
+    }
+
+    .recipient {
+        font-family: "DejaVu Serif", Georgia, serif;
+        font-size: 30pt;
+        font-weight: bold;
+        color: #183452;
+        margin: 0;
+    }
+
+    .gold-line {
+        width: 25mm;
+        height: 0.9mm;
+        background: #c99545;
+        margin: 3mm auto;
+    }
+
+    .description {
+        color: #63748a;
+        font-size: 9pt;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .role {
+        font-family: "DejaVu Serif", Georgia, serif;
+        font-size: 19pt;
+        font-weight: bold;
+        color: #b77a2e;
+        margin: 3mm 0 0;
+    }
+
+    /* FOOTER */
+    .footer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        border-top: 0.4mm solid #e8dfce;
+        padding-top: 4mm;
+    }
+
+    .footer-table {
+        width: 100%;
+    }
+
+    .footer-table td {
+        vertical-align: bottom;
+    }
+
+    .signature-cell {
+        width: 40%;
+        text-align: left;
+    }
+
+    .qr-cell {
+        width: 20%;
+        text-align: center;
+    }
+
+    .verification-cell {
+        width: 40%;
+        text-align: right;
+    }
+
+    .signature {
+        width: 35mm;
+        height: 13mm;
+        object-fit: contain;
+    }
+
+    .signature-line {
+        width: 43mm;
+        border-top: 0.3mm solid #aab4c0;
+        margin-top: 1mm;
+    }
+
+    .issuer-name {
+        font-family: "DejaVu Serif", Georgia, serif;
+        color: #183452;
+        font-size: 10pt;
+        font-weight: bold;
+        margin: 2mm 0 1mm;
+    }
+
+    .footer-label {
+        font-size: 6.5pt;
+        font-weight: bold;
+        color: #8793a2;
+        letter-spacing: 1pt;
+        margin: 0;
+    }
+
+    .qr-image {
+        width: 19mm;
+        height: 19mm;
+    }
+
+    .qr-caption {
+        color: #8793a2;
+        font-size: 6.5pt;
+        margin: 1mm 0 0;
+    }
+
+    .verification-title {
+        color: #b77a2e;
+        font-size: 7pt;
+        font-weight: bold;
+        letter-spacing: 1.2pt;
+        margin: 0 0 2mm;
+    }
+
+    .certificate-code {
+        font-family: "DejaVu Sans Mono", monospace;
+        font-size: 10pt;
+        font-weight: bold;
+        color: #183452;
+        margin: 0;
+    }
+
+    .issued {
+        color: #8793a2;
+        font-size: 7pt;
+        margin-top: 2mm;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- Certificate Border -->
+    <img class="border-image"
+         src="{{ $border_data_uri }}"
+         alt="">
+
+    <!-- Watermark -->
+    <img class="watermark"
+         src="{{ $logo_data_uri }}"
+         alt="">
+
+    <div class="content">
+
+        <!-- HEADER -->
+        <table class="header">
+            <tr>
+
+                <td class="logo-cell">
+                    <img class="logo"
+                         src="{{ $logo_data_uri }}"
+                         alt="NextStep AI">
+                </td>
+
+                <td class="badge-cell">
+                    <img class="badge"
+                         src="{{ $badge_data_uri }}"
+                         alt="Achievement">
+                </td>
+
+                <td class="meta-cell">
+
+                    <div class="meta-kicker">
+                        OFFICIAL LEARNING CREDENTIAL
+                    </div>
+
+                    <div class="meta-text">
+                        <strong>ISSUED:</strong> {{ $issued_at }}
+                    </div>
+
+                    <div class="meta-text">
+                        <strong>CERTIFICATE ID:</strong>
+                        {{ $certificate_code }}
+                    </div>
+
+                </td>
+
+            </tr>
+        </table>
+
+        <div class="divider"></div>
+
+        <!-- MAIN CERTIFICATE CONTENT -->
+        <div class="main">
+
+            <p class="eyebrow">
+                Certificate of Completion
+            </p>
+
+            <h1 class="title">
+                A Milestone Worth Celebrating
+            </h1>
+
+            <p class="subtitle">
+                Recognition of dedication, learning, and professional growth
+            </p>
+
+            <p class="recipient-label">
+                This certificate is proudly presented to
+            </p>
+
+            <h2 class="recipient">
+                {{ $user_name }}
+            </h2>
+
+            <div class="gold-line"></div>
+
+            <p class="description">
+                For successfully completing the professional learning roadmap
+                <br>
+                and demonstrating commitment to continued growth in
+            </p>
+
+            <p class="role">
+                {{ $target_role }}
+            </p>
+
         </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+
+            <table class="footer-table">
+
+                <tr>
+
+                    <!-- SIGNATURE -->
+                    <td class="signature-cell">
+
+                        <img class="signature"
+                             src="{{ $signature_data_uri }}"
+                             alt="Authorized Signature">
+
+                        <div class="signature-line"></div>
+
+                        <p class="issuer-name">
+                            NextStep AI Team
+                        </p>
+
+                        <p class="footer-label">
+                            PROGRAM ADMINISTRATION
+                        </p>
+
+                    </td>
+
+                    <!-- QR CODE -->
+                    <td class="qr-cell">
+
+                        <img class="qr-image"
+                             src="{{ $qr_code }}"
+                             alt="Verification QR">
+
+                        <p class="qr-caption">
+                            Scan to verify online
+                        </p>
+
+                    </td>
+
+                    <!-- VERIFICATION -->
+                    <td class="verification-cell">
+
+                        <p class="verification-title">
+                            VERIFICATION ID
+                        </p>
+
+                        <p class="certificate-code">
+                            {{ $certificate_code }}
+                        </p>
+
+                        <p class="issued">
+                            Authenticity can be confirmed online.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
     </div>
+
+</div>
+
 </body>
 </html>
