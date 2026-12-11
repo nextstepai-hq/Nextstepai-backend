@@ -27,7 +27,7 @@
             width: 320mm;
             height: 200mm;
             overflow: hidden;
-            padding: 30mm 45mm 28mm;
+            padding: 40mm 60mm 35mm;
             background: #fffefa;
         }
         .certificate-border {
