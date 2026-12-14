@@ -59,12 +59,12 @@ body {
     z-index: 1;
 }
 
-/* HEADER - safely inside inner border */
+/* HEADER */
 .header {
     position: absolute;
     top: 26mm;
-    left: 41mm;
-    width: 238mm;
+    left: 46mm;
+    width: 228mm;
     height: 19mm;
     z-index: 3;
     border-collapse: collapse;
@@ -125,8 +125,8 @@ body {
 .header-rule {
     position: absolute;
     top: 47.5mm;
-    left: 41mm;
-    width: 238mm;
+    left: 46mm;
+    width: 228mm;
     height: 0.35mm;
     background: #e4e9f0;
     z-index: 2;
@@ -136,8 +136,8 @@ body {
 .main-content {
     position: absolute;
     top: 50.5mm;
-    left: 43mm;
-    width: 234mm;
+    left: 46mm;
+    width: 228mm;
     height: 96mm;
     z-index: 2;
     text-align: center;
@@ -211,12 +211,12 @@ body {
     line-height: 1.25;
 }
 
-/* FOOTER - safely inside inner border */
+/* FOOTER */
 .footer {
     position: absolute;
     top: 149.5mm;
-    left: 41mm;
-    width: 238mm;
+    left: 46mm;
+    width: 228mm;
     height: 23mm;
     z-index: 4;
     border-collapse: collapse;
