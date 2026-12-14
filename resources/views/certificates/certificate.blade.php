@@ -47,13 +47,13 @@ body {
     z-index: 0;
 }
 
-/* Subtle inner frame for clean visual polish */
+/* Subtle inner frame */
 .inner-frame {
     position: absolute;
-    top: 21mm;
-    left: 29mm;
-    width: 262mm;
-    height: 158mm;
+    top: 22mm;
+    left: 31mm;
+    width: 258mm;
+    height: 156mm;
     border: 0.35mm solid rgba(24, 54, 90, 0.14);
     pointer-events: none;
     z-index: 1;
@@ -62,7 +62,7 @@ body {
 /* Watermark */
 .watermark {
     position: absolute;
-    top: 61mm;
+    top: 62mm;
     left: 121mm;
     width: 78mm;
     height: 78mm;
@@ -74,10 +74,10 @@ body {
 /* HEADER - safely inside border */
 .header {
     position: absolute;
-    top: 24mm;
-    left: 34mm;
-    width: 252mm;
-    height: 22mm;
+    top: 25mm;
+    left: 36mm;
+    width: 248mm;
+    height: 20mm;
     z-index: 3;
     border-collapse: collapse;
     table-layout: fixed;
@@ -104,20 +104,21 @@ body {
 
 .logo {
     width: 40mm;
-    height: 19mm;
+    height: 18mm;
     object-fit: contain;
+    object-position: left center;
 }
 
 .badge {
-    width: 15mm;
-    height: 15mm;
+    width: 15.5mm;
+    height: 15.5mm;
     object-fit: contain;
 }
 
 .meta {
-    color: #5f6f85;
+    color: #65748a;
     font-size: 7.2pt;
-    line-height: 1.55;
+    line-height: 1.6;
 }
 
 .meta .kicker {
@@ -135,21 +136,21 @@ body {
 /* Header divider */
 .header-rule {
     position: absolute;
-    top: 48.5mm;
-    left: 34mm;
-    width: 252mm;
+    top: 47.5mm;
+    left: 36mm;
+    width: 248mm;
     height: 0.35mm;
-    background: #e2e8f0;
+    background: #e4e9f0;
     z-index: 2;
 }
 
 /* MAIN CONTENT - cleanly spaced & centered */
 .main-content {
     position: absolute;
-    top: 52mm;
+    top: 50.5mm;
     left: 38mm;
     width: 244mm;
-    height: 96mm;
+    height: 97mm;
     z-index: 2;
     text-align: center;
     padding-top: 1.5mm;
@@ -160,7 +161,7 @@ body {
     color: #bd682f;
     font-size: 7.8pt;
     font-weight: bold;
-    letter-spacing: 2.4pt;
+    letter-spacing: 2.5pt;
     text-transform: uppercase;
 }
 
@@ -168,29 +169,29 @@ body {
     margin: 0 0 1.8mm;
     color: #102b4c;
     font-family: "DejaVu Serif", Georgia, serif;
-    font-size: 22pt;
+    font-size: 22.5pt;
     font-weight: bold;
-    line-height: 1.2;
+    line-height: 1.18;
 }
 
 .subtitle {
     margin: 0 0 4.5mm;
-    color: #6c7c93;
-    font-size: 8.5pt;
+    color: #718096;
+    font-size: 8.6pt;
 }
 
 .recipient-label {
     margin: 0 0 2mm;
-    color: #5d6d82;
-    font-size: 8.5pt;
+    color: #617086;
+    font-size: 8.6pt;
 }
 
 .recipient {
     margin: 0 auto 2.5mm;
-    max-width: 225mm;
+    max-width: 224mm;
     color: #18365a;
     font-family: "DejaVu Serif", Georgia, serif;
-    font-size: 25pt;
+    font-size: 25.5pt;
     font-weight: bold;
     line-height: 1.15;
     white-space: nowrap;
@@ -207,17 +208,17 @@ body {
 
 .description {
     margin: 0 auto 3.5mm;
-    max-width: 195mm;
-    color: #55667c;
-    font-size: 8.3pt;
-    line-height: 1.65;
+    max-width: 196mm;
+    color: #596b80;
+    font-size: 8.4pt;
+    line-height: 1.75;
 }
 
 .role {
     margin: 0;
     color: #bd682f;
     font-family: "DejaVu Serif", Georgia, serif;
-    font-size: 16.5pt;
+    font-size: 17pt;
     font-weight: bold;
     line-height: 1.25;
 }
@@ -225,14 +226,14 @@ body {
 /* FOOTER - safely inside border */
 .footer {
     position: absolute;
-    top: 151mm;
-    left: 34mm;
-    width: 252mm;
+    top: 150.5mm;
+    left: 36mm;
+    width: 248mm;
     height: 24mm;
     z-index: 4;
     border-collapse: collapse;
     table-layout: fixed;
-    border-top: 0.35mm solid #e2e8f0;
+    border-top: 0.35mm solid #e4e9f0;
 }
 
 .footer td {
@@ -267,7 +268,7 @@ body {
 .signature-line {
     width: 42mm;
     margin-top: 0.8mm;
-    border-top: 0.3mm solid #94a3b8;
+    border-top: 0.3mm solid #9aa7b7;
 }
 
 .issuer-name {
@@ -280,7 +281,7 @@ body {
 
 .label {
     margin: 0.8mm 0 0;
-    color: #6f7e94;
+    color: #758397;
     font-size: 5.8pt;
     font-weight: bold;
     letter-spacing: 0.8pt;
@@ -296,7 +297,7 @@ body {
 
 .qr-caption {
     margin: 0.8mm 0 0;
-    color: #6f7e94;
+    color: #758397;
     font-size: 5.8pt;
 }
 
@@ -314,7 +315,7 @@ body {
 
 .issued {
     margin: 1.5mm 0 0;
-    color: #64748b;
+    color: #68798e;
     font-size: 6.2pt;
 }
 </style>
