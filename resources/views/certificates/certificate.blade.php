@@ -2,313 +2,349 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>NextStep AI — Certificate of Completion</title>
+<meta charset="utf-8">
+<title>NextStep AI - Certificate of Completion</title>
 
-    <style>
-        @page {
-            size: 320mm 200mm;
-            margin: 0;
-        }
+<style>
+@page {
+    size: 320mm 200mm;
+    margin: 0;
+}
 
-        * {
-            box-sizing: border-box;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 320mm;
-            height: 200mm;
-        }
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 320mm;
+    height: 200mm;
+}
 
-        body {
-            color: #172b49;
-            font-family: "DejaVu Sans", Arial, sans-serif;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
+body {
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    color: #172b49;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
 
-        .page {
-            position: relative;
-            width: 320mm;
-            height: 200mm;
-            overflow: hidden;
-            background: #fffefa;
-        }
+.page {
+    position: relative;
+    width: 320mm;
+    height: 200mm;
+    overflow: hidden;
+    background: #fffefa;
+}
 
-        .certificate {
-            position: relative;
-            width: 320mm;
-            height: 200mm;
-            overflow: hidden;
-            background: #fffefa;
-        }
+.certificate {
+    position: relative;
+    width: 320mm;
+    height: 200mm;
+    overflow: hidden;
+    background: #fffefa;
+}
 
-        /* Certificate decorative border */
+/* Decorative border */
 
-        .certificate-border {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 320mm;
-            height: 200mm;
-            z-index: 0;
-        }
+.certificate-border {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 320mm;
+    height: 200mm;
+    z-index: 0;
+}
 
-        /* Center watermark */
+/* Watermark */
 
-        .watermark {
-            position: absolute;
-            top: 58mm;
-            left: 121mm;
-            width: 78mm;
-            height: 78mm;
-            opacity: 0.045;
-            z-index: 1;
-        }
+.watermark {
+    position: absolute;
+    top: 60mm;
+    left: 121mm;
+    width: 78mm;
+    height: 78mm;
+    opacity: 0.045;
+    z-index: 1;
+}
 
-        /* Header */
+/* HEADER */
 
-        .header {
-            position: absolute;
-            top: 17mm;
-            left: 24mm;
-            width: 272mm;
-            height: 27mm;
-            z-index: 2;
-            border-collapse: collapse;
-        }
+.header {
+    position: absolute;
+    top: 15mm;
+    left: 35mm;
+    width: 250mm;
+    height: 28mm;
+    z-index: 3;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
 
-        .header td {
-            vertical-align: middle;
-        }
+.header td {
+    vertical-align: middle;
+}
 
-        .brand {
-            width: 40%;
-            text-align: left;
-        }
+.brand {
+    width: 40%;
+    text-align: left;
+}
 
-        .badge-cell {
-            width: 20%;
-            text-align: center;
-        }
+.badge-cell {
+    width: 20%;
+    text-align: center;
+}
 
-        .meta-cell {
-            width: 40%;
-            text-align: right;
-        }
+.meta-cell {
+    width: 40%;
+    text-align: right;
+}
 
-        .logo {
-            width: 43mm;
-            height: 27mm;
-            object-fit: contain;
-        }
+.logo {
+    width: 43mm;
+    height: 25mm;
+    object-fit: contain;
+}
 
-        .badge {
-            width: 19mm;
-            height: 19mm;
-            object-fit: contain;
-        }
+.badge {
+    width: 17mm;
+    height: 17mm;
+    object-fit: contain;
+}
 
-        .meta {
-            color: #65748a;
-            font-size: 8pt;
-            line-height: 1.8;
-        }
+.meta {
+    color: #65748a;
+    font-size: 7.5pt;
+    line-height: 1.8;
+}
 
-        .meta .kicker {
-            margin-bottom: 2mm;
-            color: #bd682f;
-            font-size: 7pt;
-            font-weight: bold;
-            letter-spacing: 1.2pt;
-        }
+.meta .kicker {
+    color: #bd682f;
+    font-size: 6.5pt;
+    font-weight: bold;
+    letter-spacing: 1pt;
+    margin-bottom: 1mm;
+}
 
-        .meta strong {
-            color: #18365a;
-        }
+.meta strong {
+    color: #18365a;
+}
 
-        /* Header separator */
+/* Header divider */
 
-        .header-rule {
-            position: absolute;
-            top: 49mm;
-            left: 24mm;
-            width: 272mm;
-            height: 0.35mm;
-            background: #e4e9f0;
-            z-index: 2;
-        }
+.header-rule {
+    position: absolute;
+    top: 47mm;
+    left: 30mm;
+    width: 260mm;
+    height: 0.35mm;
+    background: #e4e9f0;
+    z-index: 2;
+}
 
-        /* Main certificate content */
+/* MAIN CONTENT */
 
-        .main-content {
-            position: absolute;
-            top: 57mm;
-            left: 30mm;
-            width: 260mm;
-            height: 96mm;
-            z-index: 2;
-            text-align: center;
-        }
+.main-content {
+    position: absolute;
+    top: 54mm;
+    left: 35mm;
+    width: 250mm;
+    height: 98mm;
+    z-index: 2;
+    text-align: center;
+}
 
-        .eyebrow {
-            margin: 0 0 3mm;
-            color: #bd682f;
-            font-size: 8pt;
-            font-weight: bold;
-            letter-spacing: 2.5pt;
-            text-transform: uppercase;
-        }
+.eyebrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #bd682f;
+    font-size: 8pt;
+    font-weight: bold;
+    letter-spacing: 2.5pt;
+    text-transform: uppercase;
+}
 
-        .title {
-            margin: 0 0 2mm;
-            color: #102b4c;
-            font-family: "DejaVu Serif", Georgia, serif;
-            font-size: 25pt;
-            font-weight: bold;
-            line-height: 1.25;
-        }
+.title {
+    position: absolute;
+    top: 9mm;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #102b4c;
+    font-family: "DejaVu Serif", Georgia, serif;
+    font-size: 24pt;
+    font-weight: bold;
+}
 
-        .subtitle {
-            margin: 0;
-            color: #718096;
-            font-size: 9pt;
-        }
+.subtitle {
+    position: absolute;
+    top: 22mm;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #718096;
+    font-size: 9pt;
+}
 
-        .recipient-label {
-            margin: 9mm 0 2mm;
-            color: #617086;
-            font-size: 9pt;
-        }
+.recipient-label {
+    position: absolute;
+    top: 36mm;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #617086;
+    font-size: 9pt;
+}
 
-        .recipient {
-            margin: 0;
-            color: #18365a;
-            font-family: "DejaVu Serif", Georgia, serif;
-            font-size: 29pt;
-            font-weight: bold;
-            line-height: 1.3;
-        }
+.recipient {
+    position: absolute;
+    top: 44mm;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #18365a;
+    font-family: "DejaVu Serif", Georgia, serif;
+    font-size: 27pt;
+    font-weight: bold;
+    white-space: nowrap;
+}
 
-        .accent {
-            width: 25mm;
-            height: 0.8mm;
-            margin: 3mm auto;
-            background: #dc9146;
-        }
+.accent {
+    position: absolute;
+    top: 59mm;
+    left: 112.5mm;
+    width: 25mm;
+    height: 0.8mm;
+    background: #dc9146;
+}
 
-        .description {
-            margin: 0;
-            color: #596b80;
-            font-size: 9pt;
-            line-height: 1.8;
-        }
+.description {
+    position: absolute;
+    top: 65mm;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #596b80;
+    font-size: 8.5pt;
+    line-height: 1.8;
+}
 
-        .role {
-            margin: 4mm 0 0;
-            color: #bd682f;
-            font-family: "DejaVu Serif", Georgia, serif;
-            font-size: 19pt;
-            font-weight: bold;
-            line-height: 1.3;
-        }
+.role {
+    position: absolute;
+    top: 82mm;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #bd682f;
+    font-family: "DejaVu Serif", Georgia, serif;
+    font-size: 18pt;
+    font-weight: bold;
+}
 
-        /* Footer - Fixed independent positioning */
+/* FOOTER - FIXED POSITION */
 
-        .footer {
-            position: absolute;
-            left: 24mm;
-            bottom: 13mm;
-            width: 272mm;
-            height: 30mm;
-            z-index: 3;
-            border-collapse: collapse;
-            border-top: 0.35mm solid #e4e9f0;
-        }
+.footer {
+    position: absolute;
+    top: 157mm;
+    left: 30mm;
+    width: 260mm;
+    height: 25mm;
+    z-index: 4;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border-top: 0.35mm solid #e4e9f0;
+}
 
-        .footer td {
-            vertical-align: bottom;
-            padding-top: 2mm;
-        }
+.footer td {
+    padding-top: 2mm;
+    vertical-align: top;
+}
 
-        .issuer {
-            width: 40%;
-            text-align: left;
-        }
+.issuer {
+    width: 40%;
+    text-align: left;
+}
 
-        .qr {
-            width: 20%;
-            text-align: center;
-        }
+.qr {
+    width: 20%;
+    text-align: center;
+}
 
-        .verification {
-            width: 40%;
-            text-align: right;
-        }
+.verification {
+    width: 40%;
+    text-align: right;
+}
 
-        .signature {
-            display: block;
-            width: 36mm;
-            height: 11mm;
-            object-fit: contain;
-            object-position: left center;
-        }
+/* Signature */
 
-        .signature-line {
-            width: 42mm;
-            margin-top: 1mm;
-            border-top: 0.25mm solid #9aa7b7;
-        }
+.signature {
+    display: block;
+    width: 30mm;
+    height: 8mm;
+    object-fit: contain;
+    object-position: left center;
+}
 
-        .issuer-name {
-            margin: 1.5mm 0 0;
-            color: #18365a;
-            font-family: "DejaVu Serif", Georgia, serif;
-            font-size: 9pt;
-            font-weight: bold;
-        }
+.signature-line {
+    width: 42mm;
+    margin-top: 1mm;
+    border-top: 0.25mm solid #9aa7b7;
+}
 
-        .label {
-            margin: 1mm 0 0;
-            color: #758397;
-            font-size: 6.5pt;
-            font-weight: bold;
-            letter-spacing: 0.8pt;
-        }
+.issuer-name {
+    margin: 1mm 0 0;
+    color: #18365a;
+    font-family: "DejaVu Serif", Georgia, serif;
+    font-size: 8pt;
+    font-weight: bold;
+}
 
-        .qr-image {
-            display: block;
-            width: 19mm;
-            height: 19mm;
-            margin: 0 auto;
-        }
+.label {
+    margin: 1mm 0 0;
+    color: #758397;
+    font-size: 6pt;
+    font-weight: bold;
+    letter-spacing: 0.7pt;
+}
 
-        .qr-caption {
-            margin: 1mm 0 0;
-            color: #758397;
-            font-size: 6.5pt;
-        }
+/* QR Code */
 
-        .verification .label {
-            margin-bottom: 2mm;
-        }
+.qr-image {
+    display: block;
+    width: 16mm;
+    height: 16mm;
+    margin: 0 auto;
+}
 
-        .code {
-            color: #18365a;
-            font-family: "DejaVu Sans Mono", monospace;
-            font-size: 8pt;
-            font-weight: bold;
-        }
+.qr-caption {
+    margin: 0.8mm 0 0;
+    color: #758397;
+    font-size: 6pt;
+}
 
-        .issued {
-            margin-top: 2mm;
-            color: #68798e;
-            font-size: 7.5pt;
-        }
+/* Verification */
 
-    </style>
+.verification .label {
+    margin: 1mm 0 2mm;
+}
+
+.code {
+    color: #18365a;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 7.5pt;
+    font-weight: bold;
+}
+
+.issued {
+    margin-top: 2mm;
+    color: #68798e;
+    font-size: 6.5pt;
+}
+
+</style>
 </head>
 
 <body>
@@ -317,7 +353,7 @@
 
     <div class="certificate">
 
-        <!-- Decorative certificate border -->
+        <!-- Decorative Border -->
 
         <img
             class="certificate-border"
@@ -350,7 +386,7 @@
                     <img
                         class="badge"
                         src="{{ $badge_data_uri }}"
-                        alt="Certificate achievement"
+                        alt="Achievement"
                     >
                 </td>
 
@@ -417,10 +453,7 @@
         <!-- Footer -->
 
         <table class="footer">
-
             <tr>
-
-                <!-- Authorized Signature -->
 
                 <td class="issuer">
 
@@ -442,8 +475,6 @@
 
                 </td>
 
-                <!-- Verification QR -->
-
                 <td class="qr">
 
                     <img
@@ -457,8 +488,6 @@
                     </p>
 
                 </td>
-
-                <!-- Verification Details -->
 
                 <td class="verification">
 
@@ -477,7 +506,6 @@
                 </td>
 
             </tr>
-
         </table>
 
     </div>
