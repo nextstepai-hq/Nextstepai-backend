@@ -47,18 +47,6 @@ body {
     z-index: 0;
 }
 
-/* Subtle inner frame */
-.inner-frame {
-    position: absolute;
-    top: 22mm;
-    left: 31mm;
-    width: 258mm;
-    height: 156mm;
-    border: 0.35mm solid rgba(24, 54, 90, 0.14);
-    pointer-events: none;
-    z-index: 1;
-}
-
 /* Watermark */
 .watermark {
     position: absolute;
@@ -71,13 +59,13 @@ body {
     z-index: 1;
 }
 
-/* HEADER - safely inside border */
+/* HEADER - safely inside inner border */
 .header {
     position: absolute;
-    top: 25mm;
-    left: 36mm;
-    width: 248mm;
-    height: 20mm;
+    top: 26mm;
+    left: 41mm;
+    width: 238mm;
+    height: 19mm;
     z-index: 3;
     border-collapse: collapse;
     table-layout: fixed;
@@ -88,45 +76,45 @@ body {
 }
 
 .brand {
-    width: 36%;
+    width: 34%;
     text-align: left;
 }
 
 .badge-cell {
-    width: 22%;
+    width: 20%;
     text-align: center;
 }
 
 .meta-cell {
-    width: 42%;
+    width: 46%;
     text-align: right;
 }
 
 .logo {
-    width: 40mm;
-    height: 18mm;
+    width: 38mm;
+    height: 17mm;
     object-fit: contain;
     object-position: left center;
 }
 
 .badge {
-    width: 15.5mm;
-    height: 15.5mm;
+    width: 14.5mm;
+    height: 14.5mm;
     object-fit: contain;
 }
 
 .meta {
     color: #65748a;
-    font-size: 7.2pt;
-    line-height: 1.6;
+    font-size: 6.8pt;
+    line-height: 1.55;
 }
 
 .meta .kicker {
     color: #bd682f;
-    font-size: 6.5pt;
+    font-size: 6.2pt;
     font-weight: bold;
-    letter-spacing: 1.1pt;
-    margin-bottom: 1mm;
+    letter-spacing: 0.9pt;
+    margin-bottom: 0.8mm;
 }
 
 .meta strong {
@@ -137,8 +125,8 @@ body {
 .header-rule {
     position: absolute;
     top: 47.5mm;
-    left: 36mm;
-    width: 248mm;
+    left: 41mm;
+    width: 238mm;
     height: 0.35mm;
     background: #e4e9f0;
     z-index: 2;
@@ -148,9 +136,9 @@ body {
 .main-content {
     position: absolute;
     top: 50.5mm;
-    left: 38mm;
-    width: 244mm;
-    height: 97mm;
+    left: 43mm;
+    width: 234mm;
+    height: 96mm;
     z-index: 2;
     text-align: center;
     padding-top: 1.5mm;
@@ -159,9 +147,9 @@ body {
 .eyebrow {
     margin: 0 0 2mm;
     color: #bd682f;
-    font-size: 7.8pt;
+    font-size: 7.5pt;
     font-weight: bold;
-    letter-spacing: 2.5pt;
+    letter-spacing: 2.3pt;
     text-transform: uppercase;
 }
 
@@ -169,29 +157,29 @@ body {
     margin: 0 0 1.8mm;
     color: #102b4c;
     font-family: "DejaVu Serif", Georgia, serif;
-    font-size: 22.5pt;
+    font-size: 22pt;
     font-weight: bold;
     line-height: 1.18;
 }
 
 .subtitle {
-    margin: 0 0 4.5mm;
+    margin: 0 0 4.2mm;
     color: #718096;
-    font-size: 8.6pt;
+    font-size: 8.4pt;
 }
 
 .recipient-label {
-    margin: 0 0 2mm;
+    margin: 0 0 1.8mm;
     color: #617086;
-    font-size: 8.6pt;
+    font-size: 8.4pt;
 }
 
 .recipient {
     margin: 0 auto 2.5mm;
-    max-width: 224mm;
+    max-width: 215mm;
     color: #18365a;
     font-family: "DejaVu Serif", Georgia, serif;
-    font-size: 25.5pt;
+    font-size: 25pt;
     font-weight: bold;
     line-height: 1.15;
     white-space: nowrap;
@@ -208,28 +196,28 @@ body {
 
 .description {
     margin: 0 auto 3.5mm;
-    max-width: 196mm;
+    max-width: 192mm;
     color: #596b80;
-    font-size: 8.4pt;
-    line-height: 1.75;
+    font-size: 8.2pt;
+    line-height: 1.7;
 }
 
 .role {
     margin: 0;
     color: #bd682f;
     font-family: "DejaVu Serif", Georgia, serif;
-    font-size: 17pt;
+    font-size: 16.5pt;
     font-weight: bold;
     line-height: 1.25;
 }
 
-/* FOOTER - safely inside border */
+/* FOOTER - safely inside inner border */
 .footer {
     position: absolute;
-    top: 150.5mm;
-    left: 36mm;
-    width: 248mm;
-    height: 24mm;
+    top: 149.5mm;
+    left: 41mm;
+    width: 238mm;
+    height: 23mm;
     z-index: 4;
     border-collapse: collapse;
     table-layout: fixed;
@@ -237,7 +225,7 @@ body {
 }
 
 .footer td {
-    padding-top: 2mm;
+    padding-top: 1.8mm;
     vertical-align: top;
 }
 
@@ -247,76 +235,76 @@ body {
 }
 
 .qr {
-    width: 24%;
+    width: 22%;
     text-align: center;
 }
 
 .verification {
-    width: 38%;
+    width: 40%;
     text-align: right;
 }
 
 /* Signature */
 .signature {
     display: block;
-    width: 28mm;
-    height: 7.5mm;
+    width: 26mm;
+    height: 7mm;
     object-fit: contain;
     object-position: left center;
 }
 
 .signature-line {
-    width: 42mm;
-    margin-top: 0.8mm;
+    width: 38mm;
+    margin-top: 0.7mm;
     border-top: 0.3mm solid #9aa7b7;
 }
 
 .issuer-name {
-    margin: 1.2mm 0 0;
+    margin: 1mm 0 0;
     color: #18365a;
     font-family: "DejaVu Serif", Georgia, serif;
-    font-size: 7.8pt;
+    font-size: 7.5pt;
     font-weight: bold;
 }
 
 .label {
-    margin: 0.8mm 0 0;
-    color: #758397;
-    font-size: 5.8pt;
+    margin: 0.7mm 0 0;
+    color: #6f7e94;
+    font-size: 5.5pt;
     font-weight: bold;
-    letter-spacing: 0.8pt;
+    letter-spacing: 0.7pt;
 }
 
 /* QR Code */
 .qr-image {
     display: block;
-    width: 14.5mm;
-    height: 14.5mm;
+    width: 13.5mm;
+    height: 13.5mm;
     margin: 0 auto;
 }
 
 .qr-caption {
-    margin: 0.8mm 0 0;
-    color: #758397;
-    font-size: 5.8pt;
+    margin: 0.7mm 0 0;
+    color: #6f7e94;
+    font-size: 5.5pt;
 }
 
 /* Verification */
 .verification .label {
-    margin: 0 0 1.2mm;
+    margin: 0 0 1mm;
 }
 
 .code {
     color: #18365a;
     font-family: "DejaVu Sans Mono", monospace;
-    font-size: 7.5pt;
+    font-size: 7.2pt;
     font-weight: bold;
 }
 
 .issued {
-    margin: 1.5mm 0 0;
+    margin: 1.2mm 0 0;
     color: #68798e;
-    font-size: 6.2pt;
+    font-size: 5.8pt;
 }
 </style>
 </head>
@@ -332,9 +320,6 @@ body {
             src="{{ $border_data_uri }}"
             alt=""
         >
-
-        <!-- Subtle Inner Frame -->
-        <div class="inner-frame"></div>
 
         <!-- Watermark -->
         <img
