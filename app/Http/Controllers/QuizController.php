@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Quiz;
 use App\Models\Progress;
+use App\Models\Roadmap;
 use App\Models\UserStats;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use App\Services\AdminAuditLogger;
 use App\Services\GeminiService;
+use App\Services\PracticeTaskService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -247,12 +249,14 @@ class QuizController extends Controller
                 'quiz_id'     => 'required|string',
                 'answers'     => 'required|array|max:50', // index => answer string
                 'answers.*'   => 'nullable|string|max:1000',
-                'progress_id' => 'required|string',
+                'progress_id' => 'nullable|string',
+                'roadmap_id'  => 'nullable|string',
                 'node_id'     => 'required'
             ]);
 
             $quizId     = $request->input('quiz_id');
             $progressId = $request->input('progress_id');
+            $roadmapId  = $request->input('roadmap_id');
             $nodeId     = $request->input('node_id');
 
             if (is_array($nodeId) || is_object($nodeId)) {
@@ -269,11 +273,50 @@ class QuizController extends Controller
             if (!$quiz) {
                 return response()->json(['message' => 'Quiz not found'], 404);
             }
-            $progress = Progress::where('_id', $progressId)
-                ->where('user_id', (string) $request->user()->_id)
-                ->first();
-            if (!$progress) {
-                return response()->json(['message' => 'Progress record not found'], 404);
+
+            $userId = (string) $request->user()->_id;
+            $progress = null;
+
+            if ($progressId) {
+                $progress = Progress::where('_id', $progressId)
+                    ->where('user_id', $userId)
+                    ->first();
+                if (!$progress) {
+                    return response()->json(['message' => 'Progress record not found'], 404);
+                }
+            } elseif ($roadmapId) {
+                // Frontend may open a quiz before the user pressed Unlock/Start.
+                // Resolve (or create) the roadmap progress server-side instead of
+                // rejecting an otherwise complete quiz submission.
+                $progress = Progress::where('user_id', $userId)
+                    ->where('roadmap_id', $roadmapId)
+                    ->first();
+
+                if (!$progress) {
+                    $roadmap = Roadmap::where('_id', $roadmapId)
+                        ->where('user_id', $userId)
+                        ->first();
+                    if (!$roadmap) {
+                        return response()->json(['message' => 'Roadmap not found'], 404);
+                    }
+
+                    $progress = Progress::create([
+                        'user_id'         => $userId,
+                        'roadmap_id'      => $roadmapId,
+                        'completed_nodes' => [],
+                        'videos_watched'  => [],
+                        'passed_quizzes'  => [],
+                        'node_activity'   => [],
+                        'practice_tasks'  => app(PracticeTaskService::class)->buildTasksFromRoadmap($roadmap),
+                        'status'          => 'in_progress',
+                        'started_at'      => now(),
+                    ]);
+                }
+            } else {
+                return response()->json([
+                    'message' => 'Start the roadmap before submitting the quiz.',
+                    'errors' => ['progress_id' => ['Start the roadmap before submitting the quiz.']],
+                ], 422);
             }
 
             // Stored/generated questions are not guaranteed to be complete:
