@@ -212,12 +212,16 @@ class QuizController extends Controller
                 ]);
             }
 
-            // Remove correct answers before sending to frontend
-            $safeQuestions = array_map(function($q) {
-                unset($q['correct_answer']);
-                unset($q['explanation']);
-                return $q;
-            }, $quiz->questions);
+            // Remove correct answers before sending to frontend. Stored
+            // questions can be malformed (missing keys) or use native BSON
+            // shapes, so normalize before reading them.
+            $storedQuestions = $this->modelArrayAttribute($quiz, 'questions');
+            $safeQuestions = array_map(function ($q) {
+                $question = $this->normaliseToArray($q);
+                unset($question['correct_answer']);
+                unset($question['explanation']);
+                return $question;
+            }, $storedQuestions);
 
             return response()->json([
                 'success' => true,
@@ -227,8 +231,8 @@ class QuizController extends Controller
                 ]
             ]);
 
-        } catch (\Exception $e) {
-            Log::error('Quiz Controler error: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            Log::error('Quiz Controler error: ' . $e->getMessage(), ['exception' => $e]);
             return response()->json(['message' => 'Failed to fetch quiz'], 500);
         }
     }
@@ -248,9 +252,18 @@ class QuizController extends Controller
             ]);
 
             $quizId     = $request->input('quiz_id');
-            $answers    = $request->input('answers');
             $progressId = $request->input('progress_id');
             $nodeId     = $request->input('node_id');
+
+            if (is_array($nodeId) || is_object($nodeId)) {
+                return response()->json(['message' => 'The node id is invalid.'], 422);
+            }
+
+            $answersInput = $request->input('answers');
+            $answers = [];
+            foreach ((array) $answersInput as $index => $answer) {
+                $answers[$index] = $answer === null ? '' : (string) $answer;
+            }
 
             $quiz = Quiz::find($quizId);
             if (!$quiz) {
@@ -263,24 +276,33 @@ class QuizController extends Controller
                 return response()->json(['message' => 'Progress record not found'], 404);
             }
 
+            // Stored/generated questions are not guaranteed to be complete:
+            // some records omit `explanation` (or other keys) and legacy
+            // Mongo documents may use native BSON shapes. Normalize and use
+            // defaults instead of direct key access, which previously turned
+            // a missing key into a 500 on submit.
+            $questions = $this->modelArrayAttribute($quiz, 'questions');
+
             $results = [];
             $score   = 0;
-            $total   = count($quiz->questions);
+            $total   = count($questions);
             if ($total === 0) {
                 return response()->json(['message' => 'This quiz has no questions.'], 422);
             }
 
-            foreach ($quiz->questions as $index => $q) {
+            foreach ($questions as $index => $rawQuestion) {
+                $q = $this->normaliseToArray($rawQuestion);
                 $userAnswer = $answers[$index] ?? '';
-                $isCorrect  = ($userAnswer === $q['correct_answer']);
-                
+                $correctAnswer = (string) ($q['correct_answer'] ?? '');
+                $isCorrect  = ($userAnswer === $correctAnswer);
+
                 if ($isCorrect) $score++;
 
                 $results[] = [
-                    'question'       => $q['question'],
+                    'question'       => (string) ($q['question'] ?? ''),
                     'user_answer'    => $userAnswer,
-                    'correct_answer' => $q['correct_answer'],
-                    'explanation'    => $q['explanation'],
+                    'correct_answer' => $correctAnswer,
+                    'explanation'    => (string) ($q['explanation'] ?? ''),
                     'is_correct'     => $isCorrect
                 ];
             }
@@ -301,9 +323,12 @@ class QuizController extends Controller
             ]);
 
             if ($passed) {
-                $passedQuizzes = $progress->passed_quizzes ?? [];
-                if (!in_array($quiz->video_id, $passedQuizzes)) {
-                    $passedQuizzes[] = $quiz->video_id;
+                $passedQuizzes = array_map(
+                    fn ($value) => (string) $value,
+                    $this->modelArrayAttribute($progress, 'passed_quizzes')
+                );
+                if (!in_array((string) $quiz->video_id, $passedQuizzes, true)) {
+                    $passedQuizzes[] = (string) $quiz->video_id;
                     $progress->passed_quizzes = $passedQuizzes;
                     $progress->save();
 
@@ -324,9 +349,81 @@ class QuizController extends Controller
                 ]
             ]);
 
-        } catch (\Exception $e) {
-            Log::error('Quiz Submission error: ' . $e->getMessage());
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['message' => 'Validation error', 'errors' => $e->errors()], 422);
+        } catch (\Throwable $e) {
+            Log::error('Quiz Submission error: ' . $e->getMessage(), [
+                'exception' => $e,
+                'quiz_id' => $request->input('quiz_id'),
+                'progress_id' => $request->input('progress_id'),
+                'node_id' => $request->input('node_id'),
+                'user_id' => $request->user() ? (string) $request->user()->_id : null,
+            ]);
             return response()->json(['message' => 'Failed to submit quiz'], 500);
         }
+    }
+
+    /**
+     * Read an array-like model attribute from its raw stored value when
+     * possible, bypassing casts that expect JSON strings. This keeps quiz
+     * submission working for legacy/native BSON array documents.
+     */
+    private function modelArrayAttribute($model, string $key): array
+    {
+        $attributes = $model->getAttributes();
+        if (array_key_exists($key, $attributes)) {
+            return $this->normaliseToArray($attributes[$key]);
+        }
+
+        try {
+            return $this->normaliseToArray($model->{$key} ?? []);
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    private function normaliseToArray(mixed $value): array
+    {
+        $normalized = $this->normaliseValue($value);
+        return is_array($normalized) ? $normalized : [];
+    }
+
+    private function normaliseValue(mixed $value): mixed
+    {
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+            return is_array($decoded) ? $this->normaliseValue($decoded) : $value;
+        }
+
+        if ($value === null || is_scalar($value)) {
+            return $value;
+        }
+
+        if ($value instanceof \JsonSerializable) {
+            $decoded = json_decode((string) json_encode($value), true);
+            return is_array($decoded) ? $this->normaliseValue($decoded) : $value;
+        }
+
+        if ($value instanceof \Traversable) {
+            $result = [];
+            foreach ($value as $itemKey => $itemValue) {
+                $result[$itemKey] = $this->normaliseValue($itemValue);
+            }
+            return $result;
+        }
+
+        if (is_array($value)) {
+            $result = [];
+            foreach ($value as $itemKey => $itemValue) {
+                $result[$itemKey] = $this->normaliseValue($itemValue);
+            }
+            return $result;
+        }
+
+        if (is_object($value)) {
+            return $this->normaliseValue((array) $value);
+        }
+
+        return $value;
     }
 }

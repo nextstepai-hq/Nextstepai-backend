@@ -33,23 +33,51 @@ class MongoArray implements CastsAttributes
 
         if (is_string($value)) {
             $decoded = json_decode($value, true);
-            return is_array($decoded) ? $decoded : [];
+            return is_array($decoded) ? $this->normalizeValue($decoded) : [];
         }
 
-        if ($value instanceof \JsonSerializable) {
-            $decoded = json_decode(json_encode($value), true);
-            return is_array($decoded) ? $decoded : [];
+        $normalized = $this->normalizeValue($value);
+
+        return is_array($normalized) ? $normalized : (array) $normalized;
+    }
+
+    private function normalizeValue(mixed $value): mixed
+    {
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+            return is_array($decoded) ? $this->normalizeValue($decoded) : $value;
         }
 
-        if ($value instanceof \Traversable) {
-            return iterator_to_array($value);
-        }
-
-        if (is_array($value)) {
+        if ($value === null || is_scalar($value)) {
             return $value;
         }
 
-        return (array) $value;
+        if ($value instanceof \JsonSerializable) {
+            $decoded = json_decode((string) json_encode($value), true);
+            return is_array($decoded) ? $this->normalizeValue($decoded) : $value;
+        }
+
+        if ($value instanceof \Traversable) {
+            $result = [];
+            foreach ($value as $itemKey => $itemValue) {
+                $result[$itemKey] = $this->normalizeValue($itemValue);
+            }
+            return $result;
+        }
+
+        if (is_array($value)) {
+            $result = [];
+            foreach ($value as $itemKey => $itemValue) {
+                $result[$itemKey] = $this->normalizeValue($itemValue);
+            }
+            return $result;
+        }
+
+        if (is_object($value)) {
+            return $this->normalizeValue((array) $value);
+        }
+
+        return $value;
     }
 
     /**

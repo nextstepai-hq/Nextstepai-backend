@@ -413,11 +413,43 @@ class GeminiService
             $response = $this->callGemini($prompt);
             $questions = json_decode($response, true);
 
-            if (!is_array($questions) || count($questions) < 5) {
+            if (!is_array($questions)) {
                 throw new \Exception("AI failed to generate a valid quiz structure.");
             }
 
-            return $questions;
+            $normalizedQuestions = [];
+            foreach ($questions as $question) {
+                if (!is_array($question)) {
+                    continue;
+                }
+
+                $rawOptions = is_array($question['options'] ?? null) ? $question['options'] : [];
+                $options = [];
+                foreach ($rawOptions as $option) {
+                    if (is_string($option) && $option !== '') {
+                        $options[] = $option;
+                    }
+                }
+
+                $questionText = is_string($question['question'] ?? null) ? $question['question'] : '';
+                $correctAnswer = is_string($question['correct_answer'] ?? null) ? $question['correct_answer'] : '';
+                if ($questionText === '' || count($options) < 2 || $correctAnswer === '' || !in_array($correctAnswer, $options, true)) {
+                    continue;
+                }
+
+                $normalizedQuestions[] = [
+                    'question' => $questionText,
+                    'options' => array_values($options),
+                    'correct_answer' => $correctAnswer,
+                    'explanation' => is_string($question['explanation'] ?? null) ? $question['explanation'] : '',
+                ];
+            }
+
+            if (count($normalizedQuestions) < 5) {
+                throw new \Exception("AI failed to generate a valid quiz structure.");
+            }
+
+            return $normalizedQuestions;
 
         } catch (\Exception $e) {
             Log::error('Gemini Quiz Generation error: ' . $e->getMessage());
