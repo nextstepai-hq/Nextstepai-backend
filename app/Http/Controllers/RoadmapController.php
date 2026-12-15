@@ -25,7 +25,7 @@ class RoadmapController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return response()->json($roadmaps);
+        return response()->json($roadmaps->toArray());
     }
 
     /**
@@ -86,7 +86,7 @@ class RoadmapController extends Controller
             $stats = UserStats::forUser((string) $request->user()->_id);
             $stats->addXp(50);
 
-            return response()->json($roadmap, 201);
+            return response()->json($roadmap->toArray(), 201);
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Roadmap generation failed',
@@ -108,7 +108,7 @@ class RoadmapController extends Controller
             return response()->json(['message' => 'Roadmap not found'], 404);
         }
 
-        return response()->json($roadmap);
+        return response()->json($roadmap->toArray());
     }
 
     /**

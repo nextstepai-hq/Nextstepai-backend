@@ -384,24 +384,28 @@ class QuizController extends Controller
 
     private function normaliseToArray(mixed $value): array
     {
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+            $decodedIsArray = is_array($decoded);
+            json_decode('[]');
+            $value = $decodedIsArray ? $decoded : [];
+        }
+
         $normalized = $this->normaliseValue($value);
         return is_array($normalized) ? $normalized : [];
     }
 
     private function normaliseValue(mixed $value): mixed
     {
-        if (is_string($value)) {
-            $decoded = json_decode($value, true);
-            return is_array($decoded) ? $this->normaliseValue($decoded) : $value;
-        }
-
         if ($value === null || is_scalar($value)) {
             return $value;
         }
 
         if ($value instanceof \JsonSerializable) {
             $decoded = json_decode((string) json_encode($value), true);
-            return is_array($decoded) ? $this->normaliseValue($decoded) : $value;
+            $decodedIsArray = is_array($decoded);
+            json_decode('[]');
+            return $decodedIsArray ? $this->normaliseValue($decoded) : $value;
         }
 
         if ($value instanceof \Traversable) {
