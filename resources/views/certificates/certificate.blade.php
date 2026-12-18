@@ -395,7 +395,7 @@ body {
                         src="{{ $qr_code }}"
                         alt="Certificate verification QR code"
                     >
-                    <p class="qr-caption">Scan to verify online</p>
+                    <p class="qr-caption">Scan too verify online</p>
                 </td>
 
                 <td class="verification">
