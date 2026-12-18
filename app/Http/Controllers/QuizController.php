@@ -365,6 +365,7 @@ class QuizController extends Controller
                 'completed_at' => now(),
             ]);
 
+            $xpAwarded = 0;
             if ($passed) {
                 $passedQuizzes = array_map(
                     fn ($value) => (string) $value,
@@ -378,6 +379,7 @@ class QuizController extends Controller
                     // Award XP for passing quiz
                     $stats = UserStats::forUser((string) $request->user()->_id);
                     $stats->addXp(30);
+                    $xpAwarded = 30;
                 }
             }
 
@@ -388,7 +390,8 @@ class QuizController extends Controller
                     'total'      => $total,
                     'percentage' => $percentage,
                     'passed'     => $passed,
-                    'results'    => $results
+                    'results'    => $results,
+                    'xp_awarded' => $xpAwarded,
                 ]
             ]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Progress;
 use App\Models\Roadmap;
 use App\Models\UserStats;
 use App\Services\GeminiService;
@@ -21,11 +22,38 @@ class RoadmapController extends Controller
      */
     public function index(Request $request)
     {
-        $roadmaps = Roadmap::where('user_id', (string) $request->user()->_id)
+        $userId = (string) $request->user()->_id;
+        $roadmaps = Roadmap::where('user_id', $userId)
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return response()->json($roadmaps->toArray());
+        // Attach the real completion count (from the progress collection) so
+        // list views can show progress without one request per roadmap.
+        $completedByRoadmap = [];
+        try {
+            $roadmapIds = $roadmaps->map(fn ($roadmap) => (string) $roadmap->_id)->all();
+            if ($roadmapIds) {
+                Progress::where('user_id', $userId)
+                    ->whereIn('roadmap_id', $roadmapIds)
+                    ->get(['roadmap_id', 'completed_nodes'])
+                    ->each(function ($progress) use (&$completedByRoadmap) {
+                        $completedByRoadmap[(string) $progress->roadmap_id] = array_map('strval', (array) ($progress->completed_nodes ?? []));
+                    });
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return response()->json($roadmaps->map(function ($roadmap) use ($completedByRoadmap) {
+            $data = $roadmap->toArray();
+            $completed = $completedByRoadmap[(string) $roadmap->_id] ?? null;
+            if ($completed !== null) {
+                $nodeIds = array_map('strval', array_column($roadmap->nodes ?? [], 'id'));
+                $data['completed_count'] = count(array_intersect($nodeIds, $completed));
+            }
+
+            return $data;
+        })->values()->all());
     }
 
     /**
