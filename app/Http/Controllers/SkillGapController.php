@@ -40,8 +40,10 @@ class SkillGapController extends Controller
             $language    = $request->input('language') ?: 'English';
             $resumeText  = "";
 
-            if (empty($description)) {
-                return response()->json(['message' => 'Job description or goal is required'], 400);
+            // The job description is optional: without one, the resume is
+            // compared against the standard requirements for the target role.
+            if (blank($description)) {
+                $description = "No job description provided. Compare the resume against the standard, current industry requirements for a {$targetRole} role.";
             }
 
             $analysisRecord = ResumeAnalysis::create([
