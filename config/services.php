@@ -45,6 +45,12 @@ return [
         'key' => env('GEMINI_API_KEY'),
     ],
 
+    // Career Copilot: cache store for its rate limit and one-reply-at-a-time lock.
+    // Must support locks and atomic increments (file or redis; not the MongoDB "database" store).
+    'copilot' => [
+        'cache_store' => env('COPILOT_CACHE_STORE', 'file'),
+    ],
+
     'youtube' => [
         'key' => env('YOUTUBE_API_KEY'),
     ],

@@ -19,6 +19,7 @@ use App\Http\Controllers\RoadmapTemplateController;
 use App\Http\Controllers\AdminMediaController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\PlatformSettingsController;
+use App\Http\Controllers\CopilotController;
 
 // ============================================================
 // PUBLIC Routes (no authentication required)
@@ -72,6 +73,20 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function () {
     Route::post('/skill-assessments/{id}/submit', [SkillAssessmentController::class, 'submit']);
     Route::get('/announcements', [AnnouncementController::class, 'learnerIndex']);
     Route::get('/roadmap-templates', [RoadmapTemplateController::class, 'learnerIndex']);
+
+    // NextStep AI Career Copilot (Gemini). The user always comes from the token.
+    Route::prefix('ai')->group(function () {
+        Route::middleware('copilot.rate:90,1,read')->group(function () {
+            Route::get('/summary', [CopilotController::class, 'summary']);
+            Route::get('/conversations', [CopilotController::class, 'index']);
+            Route::get('/conversations/{id}', [CopilotController::class, 'show']);
+            Route::delete('/conversations/{id}', [CopilotController::class, 'destroy']);
+        });
+        Route::middleware('copilot.rate:15,1,chat')->group(function () {
+            Route::post('/chat', [CopilotController::class, 'chat']);
+            Route::post('/chat/stream', [CopilotController::class, 'stream']);
+        });
+    });
 
     // Profile Management
     Route::prefix('profile')->group(function () {

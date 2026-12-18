@@ -10,15 +10,241 @@ use DateInterval;
 
 class GeminiService
 {
+    protected const MODEL_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite';
+    protected const RETRY_DELAY_MICROSECONDS = 1_000_000;
+
     protected string $apiKey;
     protected string $endpoint;
     protected ?string $youtubeApiKey;
 
     public function __construct()
     {
-        $this->apiKey = config('services.gemini.key', env('GEMINI_API_KEY'));
+        $this->apiKey = (string) config('services.gemini.key', env('GEMINI_API_KEY'));
         $this->youtubeApiKey = config('services.youtube.key', env('YOUTUBE_API_KEY'));
-        $this->endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+        $this->endpoint = self::MODEL_BASE_URL . ':generateContent';
+    }
+
+    public function isConfigured(): bool
+    {
+        return trim($this->apiKey) !== '';
+    }
+
+    /**
+     * Multi-turn, plain-text conversation (used by the Career Copilot).
+     *
+     * Unlike callGemini(), the reply is returned verbatim: chat answers contain
+     * markdown and code, which the JSON extraction used elsewhere would mangle.
+     *
+     * @param  array<int, array{role: string, text: string}>  $turns  role is "user" or "model"
+     */
+    public function chat(string $systemInstruction, array $turns, array $generationConfig = []): string
+    {
+        $response = $this->sendChatRequest(
+            self::MODEL_BASE_URL . ':generateContent',
+            $this->chatPayload($systemInstruction, $turns, $generationConfig)
+        );
+
+        $data = $response->json();
+        if (!is_array($data)) {
+            throw new AIServiceUnavailableException('The AI service returned a malformed response.');
+        }
+
+        $text = $this->extractCandidateText($data);
+        if (trim($text) === '') {
+            throw new AIServiceUnavailableException($this->emptyReplyReason($data));
+        }
+
+        return $text;
+    }
+
+    /**
+     * Same as chat(), but streams the reply over Gemini's server-sent events
+     * endpoint and calls $onDelta with every text fragment as it arrives.
+     * Returns the complete reply.
+     *
+     * @param  callable(string): void  $onDelta
+     */
+    public function streamChat(string $systemInstruction, array $turns, callable $onDelta, array $generationConfig = []): string
+    {
+        $emitted = false;
+        $trackingDelta = function (string $delta) use (&$emitted, $onDelta): void {
+            $emitted = true;
+            $onDelta($delta);
+        };
+
+        try {
+            return $this->streamChatOnce($systemInstruction, $turns, $trackingDelta, $generationConfig);
+        } catch (AIServiceUnavailableException $e) {
+            // Gemini sometimes accepts the stream and then reports overload before
+            // producing text. Nothing reached the learner yet, so one retry is safe.
+            if ($emitted || $e->getCode() === 429 || !str_contains($e->getMessage(), 'while streaming')) {
+                throw $e;
+            }
+            Log::info('Gemini stream failed before any text, retrying once');
+            usleep(self::RETRY_DELAY_MICROSECONDS);
+
+            return $this->streamChatOnce($systemInstruction, $turns, $trackingDelta, $generationConfig);
+        }
+    }
+
+    protected function streamChatOnce(string $systemInstruction, array $turns, callable $onDelta, array $generationConfig): string
+    {
+        $response = $this->sendChatRequest(
+            self::MODEL_BASE_URL . ':streamGenerateContent?alt=sse',
+            $this->chatPayload($systemInstruction, $turns, $generationConfig),
+            true
+        );
+
+        $body = $response->toPsrResponse()->getBody();
+        $buffer = '';
+        $full = '';
+        $lastEvent = [];
+
+        $handleLine = function (string $line) use (&$full, &$lastEvent, $onDelta): void {
+            $line = trim($line);
+            if (!str_starts_with($line, 'data:')) {
+                return;
+            }
+            $event = json_decode(trim(substr($line, 5)), true);
+            if (!is_array($event)) {
+                return;
+            }
+            if (isset($event['error'])) {
+                $code = (int) ($event['error']['code'] ?? 0);
+                Log::warning('Gemini stream error event', ['code' => $code, 'status' => $event['error']['status'] ?? null]);
+                throw new AIServiceUnavailableException('The AI service reported an error while streaming.', $code === 429 ? 429 : 0);
+            }
+            $lastEvent = $event;
+            $delta = $this->extractCandidateText($event);
+            if ($delta !== '') {
+                $full .= $delta;
+                $onDelta($delta);
+            }
+        };
+
+        while (!$body->eof()) {
+            $chunk = $body->read(2048);
+            if ($chunk === '') {
+                continue;
+            }
+            $buffer .= str_replace("\r\n", "\n", $chunk);
+            while (($pos = strpos($buffer, "\n")) !== false) {
+                $handleLine(substr($buffer, 0, $pos));
+                $buffer = substr($buffer, $pos + 1);
+            }
+        }
+        if (trim($buffer) !== '') {
+            $handleLine($buffer);
+        }
+
+        if (trim($full) === '') {
+            throw new AIServiceUnavailableException($this->emptyReplyReason($lastEvent));
+        }
+
+        return $full;
+    }
+
+    protected function chatPayload(string $systemInstruction, array $turns, array $generationConfig): array
+    {
+        $contents = [];
+        foreach ($turns as $turn) {
+            $role = ($turn['role'] ?? 'user') === 'model' ? 'model' : 'user';
+            $text = (string) ($turn['text'] ?? '');
+            if (trim($text) === '') {
+                continue;
+            }
+            // Gemini expects alternating roles; merge consecutive turns from the same side.
+            $last = count($contents) - 1;
+            if ($last >= 0 && $contents[$last]['role'] === $role) {
+                $contents[$last]['parts'][0]['text'] .= "\n\n" . $text;
+                continue;
+            }
+            $contents[] = ['role' => $role, 'parts' => [['text' => $text]]];
+        }
+
+        return [
+            'systemInstruction' => ['parts' => [['text' => $systemInstruction]]],
+            'contents' => $contents,
+            'generationConfig' => array_merge([
+                'temperature' => 0.6,
+                'maxOutputTokens' => 2048,
+            ], $generationConfig),
+        ];
+    }
+
+    protected function sendChatRequest(string $url, array $payload, bool $stream = false): \Illuminate\Http\Client\Response
+    {
+        if (!$this->isConfigured()) {
+            throw new AIServiceUnavailableException('The AI service is not configured.');
+        }
+
+        // One quick retry for transient provider overload (500/502/503/504). This
+        // happens before any text is produced, so nothing is duplicated. 429 is
+        // not retried: hammering a rate limit only makes it worse.
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                $request = Http::withHeaders(['x-goog-api-key' => $this->apiKey])
+                    ->acceptJson()
+                    ->connectTimeout(10)
+                    ->timeout(90);
+                if ($stream) {
+                    $request = $request->withOptions(['stream' => true]);
+                }
+                $response = $request->post($url, $payload);
+            } catch (ConnectionException $e) {
+                Log::warning('Gemini chat connection failed', ['exception_class' => get_class($e)]);
+                throw new AIServiceUnavailableException('The AI service could not be reached.', 0, $e);
+            }
+
+            if ($attempt < 2 && in_array($response->status(), [500, 502, 503, 504], true)) {
+                Log::info('Gemini chat transient failure, retrying once', ['status' => $response->status()]);
+                usleep(self::RETRY_DELAY_MICROSECONDS);
+                continue;
+            }
+            break;
+        }
+
+        if ($response->failed()) {
+            // Only the status is logged: the payload contains the learner's private context.
+            Log::warning('Gemini chat request failed', ['status' => $response->status()]);
+            throw new AIServiceUnavailableException(
+                $response->status() === 429
+                    ? 'The AI service is receiving too many requests right now.'
+                    : 'The AI service returned HTTP ' . $response->status() . '.',
+                $response->status()
+            );
+        }
+
+        return $response;
+    }
+
+    protected function extractCandidateText(array $data): string
+    {
+        $parts = $data['candidates'][0]['content']['parts'] ?? [];
+        if (!is_array($parts)) {
+            return '';
+        }
+
+        $text = '';
+        foreach ($parts as $part) {
+            // Skip "thought" parts some models emit; only the answer is shown.
+            if (is_array($part) && isset($part['text']) && empty($part['thought'])) {
+                $text .= (string) $part['text'];
+            }
+        }
+
+        return $text;
+    }
+
+    protected function emptyReplyReason(array $data): string
+    {
+        $blocked = $data['promptFeedback']['blockReason'] ?? null;
+        $finish = $data['candidates'][0]['finishReason'] ?? null;
+        if ($blocked || $finish === 'SAFETY') {
+            return 'The AI service declined to answer this message.';
+        }
+
+        return 'The AI service returned an empty reply.';
     }
 
     /**

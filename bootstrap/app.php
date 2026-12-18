@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             'account.active' => \App\Http\Middleware\EnsureAccountIsActive::class,
             'admin' => \App\Http\Middleware\EnsureAdministrator::class,
+            'copilot.rate' => \App\Http\Middleware\CopilotRateLimit::class,
         ]);
         
         //
