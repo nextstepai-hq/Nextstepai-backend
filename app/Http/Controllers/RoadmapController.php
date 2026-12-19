@@ -173,8 +173,9 @@ class RoadmapController extends Controller
         $skill    = $request->query('skill', $roadmap->target_role);
         $language = $request->query('language', $roadmap->language ?? 'English');
         
-        // Fetch dynamic videos via Gemini in the user's preferred preparation language.
-        $videos = $this->geminiService->getYouTubeResources($skill, $language);
+        // Real YouTube results ranked on views, likes, channel and learner comments;
+        // falls back to the basic lookup when the YouTube API is unavailable.
+        $videos = app(\App\Services\YouTubeVideoRecommender::class)->forSkill((string) $skill, (string) $language);
 
         return response()->json(['videos' => $videos, 'language' => $language]);
     }
