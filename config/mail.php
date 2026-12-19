@@ -1,5 +1,14 @@
 <?php
 
+// BREVO_API_KEY may hold either kind of Brevo key; route it to the right mailer.
+$brevoKey = trim((string) env('BREVO_API_KEY', ''));
+$brevoSmtpKey = trim((string) env('BREVO_SMTP_KEY', ''));
+if (str_starts_with($brevoKey, 'xsmtpsib-')) {
+    $brevoSmtpKey = $brevoSmtpKey !== '' ? $brevoSmtpKey : $brevoKey;
+    $brevoKey = '';
+}
+$brevoApiKey = $brevoKey;
+
 return [
 
     /*
@@ -79,13 +88,42 @@ return [
             'transport' => 'array',
         ],
 
+        // Tries each mailer in order until one sends. Default: Gmail SMTP, then
+        // the Brevo HTTPS API, then Brevo SMTP on port 2525. Render's free tier
+        // blocks SMTP ports 25/465/587, so a Brevo option sends the mail there.
+        // A Brevo option is skipped when its credentials are missing.
         'failover' => [
             'transport' => 'failover',
-            'mailers' => [
-                'smtp',
-                'log',
-            ],
+            'mailers' => array_values(array_filter(
+                array_map('trim', explode(',', (string) env('MAIL_FAILOVER_MAILERS', 'smtp,brevo,brevo_smtp'))),
+                function (string $mailer) use ($brevoApiKey, $brevoSmtpKey) {
+                    return match ($mailer) {
+                        '' => false,
+                        'brevo' => $brevoApiKey !== '',
+                        'brevo_smtp' => $brevoSmtpKey !== '' && filled(env('BREVO_SMTP_LOGIN')),
+                        default => true,
+                    };
+                }
+            )),
             'retry_after' => 60,
+        ],
+
+        // Brevo transactional email over HTTPS (needs an API key: xkeysib-...).
+        'brevo' => [
+            'transport' => 'brevo',
+            'key' => $brevoApiKey,
+            'timeout' => (int) env('BREVO_TIMEOUT', 15),
+        ],
+
+        // Brevo SMTP relay (needs the SMTP key: xsmtpsib-... and the SMTP login).
+        // Port 2525 is not blocked on Render's free tier.
+        'brevo_smtp' => [
+            'transport' => 'smtp',
+            'host' => env('BREVO_SMTP_HOST', 'smtp-relay.brevo.com'),
+            'port' => (int) env('BREVO_SMTP_PORT', 2525),
+            'username' => env('BREVO_SMTP_LOGIN'),
+            'password' => $brevoSmtpKey,
+            'timeout' => (int) env('BREVO_TIMEOUT', 15),
         ],
 
         'roundrobin' => [
